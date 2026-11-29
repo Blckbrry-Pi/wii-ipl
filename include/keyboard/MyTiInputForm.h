@@ -153,7 +153,7 @@ namespace textinput {
                     return nw4r::math::VEC2(bottomLeftTransformable.x, -bottomLeftTransformable.y);
                 }
 
-            private:
+            protected:
                 nw4r::lyt::Pane* mpMemoPane;            // 0x308
                 nw4r::lyt::Pane* mpMemoRootPane;        // 0x30C
                 nw4r::lyt::Pane* mpTextboxPane;         // 0x310
@@ -189,7 +189,7 @@ namespace textinput {
                 EventHandler(InputForm* lyt) : inputform::EventHandler(lyt), mpLyt(lyt) {}
                 void onTiEvent(gui::PaneComponent* paneComponent, u32 event, Input* input) override;
 
-            private:
+            protected:
                 InputForm* mpLyt;
             };
 
