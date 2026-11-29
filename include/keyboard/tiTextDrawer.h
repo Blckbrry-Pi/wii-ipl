@@ -62,7 +62,7 @@ namespace textinput {
             virtual void setFont(const nw4r::ut::Font& font);  // 0x2C
 
             virtual f32 getWidth(const wchar_t* sz);     // 0x30
-            virtual u32 getLine() { return mLine + 1; }  // 0x34
+            virtual s32 getLine() { return mLine + 1; }  // 0x34
 
             virtual nw4r::math::VEC2 getScale() const = 0;  // 0x38
 
@@ -97,7 +97,7 @@ namespace textinput {
             virtual void dirtyDrawCache() { mbDrawCacheValid = false; }                                              // 0x90
             virtual void dirtyCursorCache() { mbCursorCacheValid = false; }                                          // 0x94
 
-            void setScrollOffsetY(f32 newScrollOffsetY) { mfScrollOffsetY = newScrollOffsetY; }
+            void setScrollOffsetY(const f32& newScrollOffsetY) { mfScrollOffsetY = newScrollOffsetY; }
             f32 getScrollOffsetY() { return mfScrollOffsetY; }
 
             f32 getCursorOffsetY() const { return mCursorOffsetY; }

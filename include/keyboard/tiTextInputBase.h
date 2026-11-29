@@ -206,6 +206,15 @@ namespace textinput {
             u32 flags;          // 0x4
         };
 
+        struct FormPress {
+            struct FormPressData {
+                u32 targetLine;
+            };
+
+            u32 flag;             // 0x0
+            FormPressData* data;  // 0x4
+        };
+
         CommandReceiver() { clearSender(); }
 
         virtual void clearSender();

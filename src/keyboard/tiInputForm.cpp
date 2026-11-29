@@ -3094,7 +3094,7 @@ namespace textinput {
 
         LayoutByNW4R::~LayoutByNW4R() {
             if (mpEventHandler != NULL) {
-                mpEventHandler->~EventHandler();
+                mpEventHandler->~TiEventHandler();
                 MEMFreeToAllocator(mpAllocator, mpEventHandler);
             }
 

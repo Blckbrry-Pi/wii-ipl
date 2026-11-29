@@ -520,16 +520,16 @@ namespace textinput {
 
             inline const char* getPaneNameB_() const;
 
-        private:
+        protected:
             nw4r::lyt::TextBox* setupTextBox_();
 
             const char* unk_0x2C0;                        // 0x2C0, some pane name
-            const LanguageDependencyData* mpLangDepData;  // 0x2C4, // TODO: LangDependencyData type
+            const LanguageDependencyData* mpLangDepData;  // 0x2C4
             const char* mpFontName;                       // 0x2C8
             bool mbAbleToUp;                              // 0x2CC
             bool mbAbleToDown;                            // 0x2CD
             bool mbVisibleSeparator;                      // 0x2CE
-            EventHandler* mpEventHandler;                 // 0x2D0
+            nw4rmanager::TiEventHandler* mpEventHandler;  // 0x2D0
             nw4r::ut::ResFont mFont;                      // 0x2D4
             int mRepeatTimerA;                            // 0x2EC
             int mRepeatTimerB;                            // 0x2F0

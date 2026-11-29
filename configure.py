@@ -928,7 +928,7 @@ config.libs = [
             Object(Matching,    "keyboard/tiLanguageIndependentData.cpp", extra_cflags=["-O4,p"], shift_jis=False),
             Object(Matching,    "keyboard/tiTextInputBase.cpp", extra_cflags=["-O4,p"]),
             Object(NonMatching, "keyboard/MyTiManager.cpp", extra_cflags=["-O4,p"]),
-            Object(NonMatching, "keyboard/MyTiInputForm.cpp", extra_cflags=["-O4,p"]),
+            Object(Matching,    "keyboard/MyTiInputForm.cpp", extra_cflags=["-O4,p"]),
             Object(NonMatching, "keyboard/MyTiLetterForm.cpp", extra_cflags=["-O4,p"]),
             Object(Matching,    "keyboard/MyTiBg.cpp", extra_cflags=["-O4,p"]),
             Object(Matching,    "keyboard/tiDebug.cpp", extra_cflags=["-O4,p"]),
