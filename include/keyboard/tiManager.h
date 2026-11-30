@@ -102,8 +102,8 @@ namespace textinput {
             virtual toolbar::LayoutByNW4R*              getToolBar()                            { return mpToolBar; }
             virtual const toolbar::LayoutByNW4R*        getToolBar() const                      { return mpToolBar; }
             
-            virtual void*                               getPredictLanguageSelectDialog()        { return mpPredictLanguageDialog; }
-            virtual const void*                         getPredictLanguageSelectDialog() const  { return mpPredictLanguageDialog; }
+            virtual PredictLanguageSelectDialog*        getPredictLanguageSelectDialog()        { return mpPredictLanguageDialog; }
+            virtual const PredictLanguageSelectDialog*  getPredictLanguageSelectDialog() const  { return mpPredictLanguageDialog; }
 
             virtual inputform::EditBuffer*              createEditBuffer();
             virtual keyboard::hwkey::HWKeyboard*        createHWKeyboard();
@@ -127,7 +127,7 @@ namespace textinput {
             void                                        initAspect();
             void                                        enableKSXFilter(bool);
 
-        private:
+        protected:
             MEMAllocator*                           mpAllocator;                // 0x04
             nw4r::lyt::MultiArcResourceAccessor*    mpMultiArcResourceAccessor; // 0x08
 

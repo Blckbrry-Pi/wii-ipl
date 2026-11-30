@@ -422,6 +422,8 @@ namespace textinput {
                 : LayoutByNW4R(manager, resAccessor, layoutBinName, event) {}
         };
     }  // namespace candidatebox
+
+    typedef candidatebox::LayoutByNW4R CandidateBox;
 }  // namespace textinput
 
 #endif  // TEXTINPUT_CANDIDATE_BOX_H

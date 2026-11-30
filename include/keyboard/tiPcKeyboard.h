@@ -537,6 +537,7 @@ namespace textinput {
             };
         }  // namespace pctype
     }  // namespace keyboard
+    typedef keyboard::pctype::LayoutByNW4R PCKeyboard;
 }  // namespace textinput
 
 #endif  // TEXTINPUT_HW_KEYBOARD_H

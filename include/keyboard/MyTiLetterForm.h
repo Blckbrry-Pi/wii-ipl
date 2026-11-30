@@ -16,6 +16,11 @@ namespace textinput {
                     T_Last,
                 } Type;
 
+                InputForm(Manager* manager, nw4r::lyt::MultiArcResourceAccessor* resAccessor, const char* layoutBinName, EventObserver* event,
+                          const char* fontName)
+                    : memo::InputForm(manager, resAccessor, layoutBinName, event, fontName), mbPhotoScaled(false), mbPhotoDraw(false),
+                      meType(T_MailAddressSel) {}
+
                 virtual void create(MEMAllocator* allocator, inputform::EditBuffer* editBuffer) override;
                 virtual void drawBody() override;
                 virtual void drawFooter() override;

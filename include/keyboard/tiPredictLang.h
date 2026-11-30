@@ -146,6 +146,8 @@ namespace textinput {
                 : LayoutByNW4R(manager, resAccessor, layoutBinName, event) {}
         };
     }  // namespace predictlang
+
+    typedef predictlang::LayoutByNW4R PredictLanguageSelectDialog;
 }  // namespace textinput
 
 #endif  // TEXTINPUT_PREDICT_LANG_H

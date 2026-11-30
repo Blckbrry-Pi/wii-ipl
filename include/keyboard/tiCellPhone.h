@@ -202,6 +202,8 @@ namespace textinput {
             };
         }  // namespace cellphonetype
     }  // namespace keyboard
+
+    typedef keyboard::cellphonetype::LayoutByNW4R CellPhoneKeyboard;
 }  // namespace textinput
 
 #endif  // TEXTINPUT_CELL_PHONE_H

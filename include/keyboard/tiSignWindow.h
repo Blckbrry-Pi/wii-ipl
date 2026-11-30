@@ -139,6 +139,7 @@ namespace textinput {
             };
         }  // namespace signwindow
     }  // namespace keyboard
+    typedef keyboard::signwindow::LayoutByNW4R SignKeyboard;
 }  // namespace textinput
 
 #endif  // TEXTINPUT_SIGN_WINDOW_H

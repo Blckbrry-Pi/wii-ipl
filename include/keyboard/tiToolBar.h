@@ -134,6 +134,8 @@ namespace textinput {
         };
 
     }  // namespace toolbar
+    typedef toolbar::LayoutByNW4R ToolBar;
+
 }  // namespace textinput
 
 #endif

@@ -32,6 +32,14 @@ namespace textinput {
                     EM_Last
                 } EditMode;
 
+                InputForm(Manager* manager, nw4r::lyt::MultiArcResourceAccessor* resAccessor, const char* layoutBinName, EventObserver* event,
+                          const char* fontName)
+                    : textinput::InputForm(manager, resAccessor, layoutBinName, event, fontName), mpMemoPane(NULL), mpMemoRootPane(NULL),
+                      mpTextboxPane(NULL), mpBoundingPane(NULL), mfScroll(0.0f), mfScrollFrom(0.0f), mfScrollTo(0.0f), mnLine(0), mDrawRect(),
+                      mDefaultDrawTrans(), mDefaultDrawSize(), mDefaultBoundTrans(), mDefaultBoundSize(), mExScrollAnm(), mpNigaoeObserver(NULL),
+                      mpDefaultNigaoe(NULL), mpSendString(NULL), mbEdited(false), mbGoodBye(false), mbEditScrollUp(false), mbEditScrollDown(false),
+                      mbCloseWithSend(false), mpScrollButton(NULL), mbScrollUp(false), mbScrollDown(false), meEditMode(EM_Disp) {}
+
                 virtual ~InputForm();                                                                                    // 0x008
                 virtual void init() override;                                                                            // 0x010
                 virtual void onCommand(INPUT_COMMAND command, void* data) override;                                      // 0x018
@@ -122,24 +130,6 @@ namespace textinput {
 
                 tistring::Decolated* getSendString() { return mpSendString; }
 
-                // void SetTranslate(const nw4r::math::VEC3& translate) { mTranslate = translate; }
-                // void SetTranslate(const nw4r::math::VEC2& translate) { SetTranslate(math::VEC3(translate.x, translate.y, 0.0f)); }
-                void setDrawRect(const nw4r::math::VEC2& bottomLeft, f32 w, f32 h) {
-                    mDrawRect.left = bottomLeft.x;
-                    mDrawRect.bottom = bottomLeft.y;
-                    mDrawRect.right = bottomLeft.x + w;
-                    mDrawRect.top = bottomLeft.y + h;
-                }
-                void setDrawRect(const nw4r::math::VEC2 bottomLeft, const nw4r::math::VEC2 size) {
-                    mDrawRect.left = bottomLeft.x;
-                    mDrawRect.bottom = bottomLeft.y;
-                    mDrawRect.right = bottomLeft.x + size.x;
-                    mDrawRect.top = bottomLeft.y + size.y;
-                }
-                void setDrawRect(const nw4r::math::VEC3& bottomLeft, const nw4r::math::VEC3& size) {
-                    setDrawRect(nw4r::math::VEC2(bottomLeft.x, bottomLeft.y), nw4r::math::VEC2(size.x, size.y));
-                }
-
                 nw4r::math::VEC2 getBottomLeft(nw4r::ut::Rect& boundingRect) {
                     Vec bottomLeftTransformable;
                     bottomLeftTransformable.x = boundingRect.left;
@@ -147,9 +137,6 @@ namespace textinput {
                     bottomLeftTransformable.z = 0.0f;
                     PSMTXMultVec(mDrawMtx, &bottomLeftTransformable, &bottomLeftTransformable);
 
-                    // nw4r::math::VEC2 bottomLeft;
-                    // bottomLeft.x = bottomLeftTransformable.x;
-                    // bottomLeft.y = -bottomLeftTransformable.y;
                     return nw4r::math::VEC2(bottomLeftTransformable.x, -bottomLeftTransformable.y);
                 }
 
