@@ -51,7 +51,7 @@ namespace ipl {
         }
 
         void EventObserver::onCommand(textinput::CommandReceiver::INPUT_COMMAND command, void* data) {
-            if (command == textinput::CommandReceiver::INPUT_COMMAND_37) {
+            if (command == textinput::CommandReceiver::CMD_TOUCH_FORM_IN_DISPLAY) {
                 textinput::CommandReceiver::FormPress* pressData = (textinput::CommandReceiver::FormPress*)data;
                 if (pressData->flag == 0) {
                     mpKeyboardMgr->touchFormInDisp(pressData->data->targetLine);

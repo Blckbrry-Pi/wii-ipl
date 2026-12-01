@@ -199,13 +199,13 @@ namespace textinput {
 
                 const char* paneName = paneComponent->getPane()->GetName();
                 if (paneName[0] == 'B') {
-                    if (event == 4 && (input->field_0x0C & 0x800) && util::strcmp("B_Pic", paneName)) {
+                    if (event == ON_TRIG && (input->trig & WPAD_BUTTON_A) && util::strcmp("B_Pic", paneName)) {
                         ((InputForm*)mpLyt)->onPhotoTrig();
                     }
-                    if (event == 0 && util::strcmp("B_Pic", paneName)) {
+                    if (event == ON_POINT && util::strcmp("B_Pic", paneName)) {
                         ((InputForm*)mpLyt)->onPhotoPoint();
                     }
-                    if (event == 1 && util::strcmp("B_Pic", paneName)) {
+                    if (event == ON_LEFT && util::strcmp("B_Pic", paneName)) {
                         ((InputForm*)mpLyt)->onPhotoLeft();
                     }
                 }

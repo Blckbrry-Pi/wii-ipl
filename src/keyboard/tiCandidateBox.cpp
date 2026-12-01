@@ -258,22 +258,18 @@ namespace textinput {
 
         void Base::setOnOff(bool on) {
             mbOn = on;
-            // TODO - ???
-            struct {
-                int arg1;
-                bool arg2;
-            } unknown;
-            sendCommand(31, &unknown);
-            unknown.arg2 = on;
-            sendCommand(29, &unknown);
+
+            CommandReceiver::ChangePredictMode prdcMode;
+            sendCommand(CommandReceiver::CMD_GET_PREDICT_MODE, &prdcMode);
+            prdcMode.bPredictEnabled = on;
+            sendCommand(CommandReceiver::CMD_SET_PREDICT_MODE, &prdcMode);
         }
 
         void Base::updateFromReceiver(u32 cmd, void* data) {
-            // TODO - enum
-            if ((int)cmd == 34) {
+            if ((int)cmd == CommandReceiver::CMD_SET_CANDIDATES_INVALID) {
                 setInvalid(*reinterpret_cast<bool*>(data));
             }
-            if ((int)cmd == 35) {
+            if ((int)cmd == CommandReceiver::CMD_GET_CANDIDATES_INVALID) {
                 *reinterpret_cast<bool*>(data) = isInvalid();
             }
         }
@@ -505,7 +501,7 @@ namespace textinput {
 
         void LayoutByNW4R::changeSelectEmpty_compatible() {
             mgr()->getInputForm()->setCursorSelectFlg(false);
-            sendCommand(0x17, NULL);
+            sendCommand(CommandReceiver::CMD_CLEAR_PREDICTED_IDX, NULL);
             setSelectedTextPane(-1);
             setFocusedTextPane(-1);
         }
@@ -513,7 +509,7 @@ namespace textinput {
         void LayoutByNW4R::changeSelect(s32 pane) {
             mgr()->getInputForm()->setCursorSelectFlg(true);
             u32 p = (u16)pane;
-            sendCommand(0x16, &p);
+            sendCommand(CommandReceiver::CMD_SET_PREDICTED_IDX, &p);
             setSelectedTextPane(pane);
             setFocusedTextPane(pane);
         }
@@ -692,7 +688,7 @@ namespace textinput {
                         mgr()->getInputForm()->setCursorSelectFlg(false);
                         s32 arg = (u16)getFocusedTextPane();
                         mpEventObserver->onSE(sound::SE_CHAR_DECIDE);
-                        sendCommand(0x15, &arg);
+                        sendCommand(CommandReceiver::CMD_COMMIT_PREDICTED, &arg);
                     }
                     break;
                 case 0x102:
@@ -1418,15 +1414,14 @@ namespace textinput {
         }
 
         void UITextArea::onGUIEvent(gui::PaneComponent& component, u32 event, nw4rmanager::TiEventHandler::Input* input) {
-            // TODO event enum?
-            if (mgr()->isInScroll() && event != 1 && event != 0) {
+            if (mgr()->isInScroll() && event != ON_LEFT && event != ON_POINT) {
                 return;
             }
-            if (!mgr()->searchAnmPane("W_predictWindow")->isInAnimation() || event == 1) {
+            if (!mgr()->searchAnmPane("W_predictWindow")->isInAnimation() || event == ON_LEFT) {
                 if (!mgr()->isInvalid()) {
                     switch (event) {
-                        case 4:
-                            if (input->field_0x0C == 0x800) {
+                        case ON_TRIG:
+                            if (input->trig == WPAD_BUTTON_A) {
                                 s32 idx = GetSelectedPaneIdx();
                                 if (mnFocusedIdx >= 0 && idx >= 0) {
                                     mpTextBoxPane[idx]->init();
@@ -1436,7 +1431,7 @@ namespace textinput {
                                 }
                             }
                             break;
-                        case 0:
+                        case ON_POINT:
                             if (&component == mpTextAreaPane) {
                                 mbOnTextArea = true;
                                 for (int i = 0; i < NUM_PANES; i++) {
@@ -1456,7 +1451,7 @@ namespace textinput {
                                 }
                             }
                             break;
-                        case 1:
+                        case ON_LEFT:
                             if (&component == mpTextAreaPane) {
                                 mbOnTextArea = false;
                                 for (int i = 0; i < NUM_PANES; i++) {
@@ -1571,14 +1566,14 @@ namespace textinput {
 
         void UIButton::onGUIEvent(gui::PaneComponent& component, u32 event, nw4rmanager::TiEventHandler::Input* input) {
             // TODO event enum?
-            if (mgr()->isInScroll() && event != 1 && event != 0) {
+            if (mgr()->isInScroll() && event != ON_LEFT && event != ON_POINT) {
                 return;
             }
-            if (!mgr()->searchAnmPane("W_predictWindow")->isInAnimation() || event == 1) {
+            if (!mgr()->searchAnmPane("W_predictWindow")->isInAnimation() || event == ON_LEFT) {
                 if (!mgr()->isInvalid()) {
                     switch (event) {
-                        case 4:
-                            if (input->field_0x0C == 0x800) {
+                        case ON_TRIG:
+                            if (input->trig == WPAD_BUTTON_A) {
                                 mpButtonAnmPane->onAnmEvent(nw4rmanager::AnmPane::PE_0);
                                 if (getID() == 1) {
                                     mgr()->onLeftPageScroll();
@@ -1587,9 +1582,9 @@ namespace textinput {
                                 }
                             }
                             break;
-                        case 2:
-                            if (input->field_0x10 == 0x800 && !(input->field_0x0C & 0x800) &&
-                                component.getFlightDuration(input->field_0x00) % 20 != 0) {
+                        case ON_MOVE:
+                            if (input->hold == WPAD_BUTTON_A && !(input->trig & WPAD_BUTTON_A) &&
+                                component.getFlightDuration(input->chan) % 20 != 0) {
                                 mpButtonAnmPane->onAnmEvent(nw4rmanager::AnmPane::PE_0);
                                 if (getID() == 1) {
                                     mgr()->onLeftPageScroll();
@@ -1598,10 +1593,10 @@ namespace textinput {
                                 }
                             }
                             break;
-                        case 1:
+                        case ON_LEFT:
                             mpButtonAnmPane->onAnmEvent(nw4rmanager::AnmPane::PE_2);
                             break;
-                        case 0:
+                        case ON_POINT:
                             mpButtonAnmPane->onAnmEvent(nw4rmanager::AnmPane::PE_1);
                             riseEvent(0, reinterpret_cast<void*>(4));
                             break;
@@ -1682,10 +1677,10 @@ namespace textinput {
 
         void UIOnOffButton::onGUIEvent(gui::PaneComponent& component, u32 event, nw4rmanager::TiEventHandler::Input* input) {
             // TODO event enum?
-            if (mgr()->isInScroll() && event != 1 && event != 0) {
+            if (mgr()->isInScroll() && event != ON_LEFT && event != ON_POINT) {
                 return;
             }
-            if (!mgr()->searchAnmPane("W_predictWindow")->isInAnimation() || event == 1) {
+            if (!mgr()->searchAnmPane("W_predictWindow")->isInAnimation() || event == ON_LEFT) {
                 OnOffAnmPane* p;
                 if (&component == mpOnBoundPane) {
                     p = mpOnAnmPane;
@@ -1693,15 +1688,15 @@ namespace textinput {
                     p = mpOffAnmPane;
                 }
                 switch (event) {
-                    case 4:
-                        if (input->field_0x0C & 0x800) {
+                    case ON_TRIG:
+                        if (input->trig & WPAD_BUTTON_A) {
                             mgr()->onOnOffButton(true);
                         }
                         break;
-                    case 1:
+                    case ON_LEFT:
                         p->onAnmEvent(nw4rmanager::AnmPane::PE_2);
                         break;
-                    case 0:
+                    case ON_POINT:
                         p->onAnmEvent(nw4rmanager::AnmPane::PE_1);
                         riseEvent(0, reinterpret_cast<void*>(4));
                         break;

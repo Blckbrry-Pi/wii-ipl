@@ -15,12 +15,12 @@ namespace textinput {
         public:
             typedef struct Input {
                 // todo
-                u32 field_0x00;  // 0x00 chan
-                f32 x;           // 0x04
-                f32 y;           // 0x08
-                u32 field_0x0C;  // 0x0C trig
-                u32 field_0x10;  // 0x10 hold
-                u32 release;     // 0x14
+                u32 chan;     // 0x00 chan
+                f32 x;        // 0x04
+                f32 y;        // 0x08
+                u32 trig;     // 0x0C trig
+                u32 hold;     // 0x10 hold
+                u32 release;  // 0x14
             } Input;
 
             virtual void onEvent(gui::GUIComponent& comp, u32 event, void* data);  // 0x0C

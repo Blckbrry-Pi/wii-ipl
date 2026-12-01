@@ -123,34 +123,34 @@ namespace textinput {
                     onCommandOnDispMode(command, arg);
                 } else {
                     switch (command) {
-                        case INPUT_COMMAND_6:
-                        case INPUT_COMMAND_21:
-                        case INPUT_COMMAND_SET_PREDICT_MODE:
-                        case INPUT_COMMAND_GET_PREDICT_MODE:
+                        case CMD_CONFIRM_INPUT:
+                        case CMD_COMMIT_PREDICTED:
+                        case CMD_SET_PREDICT_MODE:
+                        case CMD_GET_PREDICT_MODE:
                             inputform::LayoutByNW4R::onCommand(command, arg);
                             break;
 
-                        case INPUT_COMMAND_7:
-                        case INPUT_COMMAND_8:
-                        case INPUT_COMMAND_9:
-                        case INPUT_COMMAND_10:
-                        case INPUT_COMMAND_11:
-                        case INPUT_COMMAND_12:
-                        case INPUT_COMMAND_13:
-                        case INPUT_COMMAND_POINT_TRIG:
-                        case INPUT_COMMAND_POINT_RELEASE:
-                        case INPUT_COMMAND_POINT_HOLD:
+                        case CMD_ENTER:
+                        case CMD_DPAD_L:
+                        case CMD_DPAD_R:
+                        case CMD_DPAD_U:
+                        case CMD_DPAD_D:
+                        case CMD_AFTER_TB_A_BTN_TRIG:
+                        case CMD_AFTER_TB_A_BTN_RELEASE:
+                        case CMD_TEXTBOX_A_BTN_TRIG:
+                        case CMD_TEXTBOX_A_BTN_RELEASE:
+                        case CMD_TEXTBOX_A_BTN_HOLD:
                         case INPUT_COMMAND_17:
-                        case INPUT_COMMAND_18:
-                        case INPUT_COMMAND_19:
-                        case INPUT_COMMAND_20:
-                        case INPUT_COMMAND_22:
-                        case INPUT_COMMAND_23:
-                        case INPUT_COMMAND_24:
-                        case INPUT_COMMAND_25:
-                        case INPUT_COMMAND_26:
-                        case INPUT_COMMAND_27:
-                        case INPUT_COMMAND_28:
+                        case CMD_SET_TRANSLATE_MODE:
+                        case CMD_CHANGE_KANA_MODE:
+                        case CMD_SET_FIX_MODE:
+                        case CMD_SET_PREDICTED_IDX:
+                        case CMD_CLEAR_PREDICTED_IDX:
+                        case CMD_DO_SCROLL:
+                        case CMD_KANA_TOGGLE_DAKUTEN:
+                        case CMD_KANA_TOGGLE_HANDAKU:
+                        case CMD_KANA_CYCLE_TYPES:
+                        case CMD_KANA_TOGGLE_SMALL:
                         case INPUT_COMMAND_30:
                         default:
                             break;
@@ -160,7 +160,7 @@ namespace textinput {
 
             void InputForm::onCommandOnEditMode(INPUT_COMMAND command, void* arg) {
                 switch (command) {
-                    case CommandReceiver::INPUT_COMMAND_24:
+                    case CommandReceiver::CMD_DO_SCROLL:
                         if (!mExScrollAnm.isActive()) {
                             if (((Scroll*)arg)->y < 0.0f) {
                                 mExScrollAnm.startAnm(mfScroll, mfScroll + getLineHeight(), 15.0f, NULL, NULL);
@@ -179,7 +179,7 @@ namespace textinput {
 
             void InputForm::onCommandOnDispMode(INPUT_COMMAND command, void* arg) {
                 switch (command) {
-                    case INPUT_COMMAND_POINT_TRIG: {
+                    case CMD_TEXTBOX_A_BTN_TRIG: {
                         nw4r::math::VEC2* data = (nw4r::math::VEC2*)arg;
                         nw4r::math::VEC2 leftTop = getGlobalLeftTopPos();
 
@@ -197,23 +197,23 @@ namespace textinput {
                         nw4r::math::VEC2 translatedPos;
                         translatedPos.x = data->x;
                         translatedPos.y = data->y - mfScroll;
-                        inputform::LayoutByNW4R::onCommand(INPUT_COMMAND_POINT_TRIG, &translatedPos);
+                        inputform::LayoutByNW4R::onCommand(CMD_TEXTBOX_A_BTN_TRIG, &translatedPos);
 
                         FormPress::FormPressData formPressData;
                         formPressData.targetLine = targetLineIdx;
                         FormPress formPress;
                         formPress.flag = 0;
                         formPress.data = &formPressData;
-                        inputform::LayoutByNW4R::onCommand(INPUT_COMMAND_37, &formPress);
+                        inputform::LayoutByNW4R::onCommand(CMD_TOUCH_FORM_IN_DISPLAY, &formPress);
                         mbEdited = true;
                         CandidateBoxCaller::resetCandidate();
                         CandidateBoxCaller::makeEmptyCandidate();
                         break;
                     }
 
-                    case INPUT_COMMAND_GET_PREDICT_MODE:
-                    case INPUT_COMMAND_SET_PREDICT_MODE:
-                    case INPUT_COMMAND_41:
+                    case CMD_GET_PREDICT_MODE:
+                    case CMD_SET_PREDICT_MODE:
+                    case CMD_NOTIFY_CHANGE_MODE:
                         inputform::LayoutByNW4R::onCommand(command, arg);
                         break;
 
@@ -463,23 +463,23 @@ namespace textinput {
 
             bool InputForm::updateInput(int chan, f32 x, f32 y, u32 trig, u32 hold, u32 release, void* data) {
                 if (meEditMode == EM_Disp) {
-                    if (hold & 0x400) {
+                    if (hold & WPAD_BUTTON_B) {
                         return inputform::LayoutByNW4R::updateInput(chan, 0.0f, 0.0f, 0, 0, 0, data);
                     }
 
-                    if (trig & 8) {
+                    if (trig & WPAD_BUTTON_UP) {
                         mpScrollButton->changeAnimation(false, GANIM_ACT_START);
                     }
-                    if (release & 8) {
+                    if (release & WPAD_BUTTON_UP) {
                         mpScrollButton->changeAnimation(false, GANIM_ACT_END);
                     }
-                    if (trig & 4) {
+                    if (trig & WPAD_BUTTON_DOWN) {
                         mpScrollButton->changeAnimation(true, GANIM_ACT_START);
                     }
-                    if (release & 4) {
+                    if (release & WPAD_BUTTON_DOWN) {
                         mpScrollButton->changeAnimation(true, GANIM_ACT_END);
                     }
-                    if (hold & 8) {
+                    if (hold & WPAD_BUTTON_UP) {
                         if (getScrollMin() <= mfScroll) {
                             setScroll(mfScroll - 3.5f);
                             if (mfScroll <= getScrollMin()) {
@@ -492,7 +492,7 @@ namespace textinput {
                     } else {
                         mpScrollButton->changeAnimation(false, GANIM_ACT_END);
                     }
-                    if (hold & 4) {
+                    if (hold & WPAD_BUTTON_DOWN) {
                         if (getScrollMax() >= mfScroll) {
                             setScroll(mfScroll + 3.5f);
                             if (mfScroll >= getScrollMax()) {
@@ -854,7 +854,7 @@ namespace textinput {
                         getPane("N_txt_scrl")->SetVisible(true);
                         break;
                     case EM_Disappear:
-                        onCommand(INPUT_COMMAND_6, NULL);
+                        onCommand(CMD_CONFIRM_INPUT, NULL);
                         CandidateBoxCaller::resetCandidate();
                         CandidateBoxCaller::makeEmptyCandidate();
                         break;
@@ -892,7 +892,7 @@ namespace textinput {
                 inputform::EventHandler::onTiEvent(paneComponent, event, input);
                 const char* paneName = paneComponent->getPane()->GetName();
                 if (paneName[0] == 'B') {
-                    if (event == 4 && (input->field_0x0C & 0x800)) {
+                    if (event == ON_TRIG && (input->trig & WPAD_BUTTON_A)) {
                         if (util::strcmp("B_Nigaoe", paneName)) {
                             mpLyt->onNigaoeButtonTrig();
                         }
@@ -903,7 +903,7 @@ namespace textinput {
                             mpLyt->onArrowLTrig();
                         }
                     }
-                    if (event == 0) {
+                    if (event == ON_POINT) {
                         if (util::strcmp("B_Nigaoe", paneName)) {
                             mpLyt->onNigaoeButtonPoint();
                         }
@@ -914,7 +914,7 @@ namespace textinput {
                             mpLyt->onArrowLPoint();
                         }
                     }
-                    if (event == 1) {
+                    if (event == ON_LEFT) {
                         if (util::strcmp("B_Nigaoe", paneName)) {
                             mpLyt->onNigaoeButtonLeft();
                         }

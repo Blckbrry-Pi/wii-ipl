@@ -102,11 +102,11 @@ namespace textinput {
                 for (; currKeySet.IsValid(); currKeySet = currKeySet.GetNext()) {
                     switch (currKeySet.GetKey()) {
                         case KBD_KEY_KEYBOARD_DELETE:
-                            sendCommand(CommandReceiver::INPUT_COMMAND_2, NULL);
+                            sendCommand(CommandReceiver::CMD_DEL_FORWARD, NULL);
                             break;
 
                         case KBD_KEY_KEYBOARD_BACKSPACE:
-                            sendCommand(CommandReceiver::INPUT_COMMAND_1, NULL);
+                            sendCommand(CommandReceiver::CMD_BACKSPACE, NULL);
                             break;
 
                             // TODO: un-goto this thing
@@ -126,16 +126,16 @@ namespace textinput {
                                     goto SEND_CTRL_CODE_CMD;
 
                                 SEND_CTRL_CODE_CMD:
-                                    CommandReceiver::Command38Data cmdData = {ctrlCode, modifierState};
-                                    sendCommand(CommandReceiver::INPUT_COMMAND_38, &cmdData);
+                                    CommandReceiver::HandleHWCtrlCode cmdData = {ctrlCode, modifierState};
+                                    sendCommand(CommandReceiver::CMD_HWKB_CTRL_CODE, &cmdData);
                                     break;
                             }
 
                         case KBD_KEY_KEYBOARD_SPACEBAR:
                             if (mgr()->getToolBar()->isQwerty() || !mgr()->getCellPhoneKeyboard()->isNumeric()) {
                                 if (!(modifierState & KBD_HID_MOD_GUI)) {
-                                    CommandReceiver::Command38Data values = {HVKCODE_SPACE_SPECIAL, modifierState};
-                                    sendCommand(CommandReceiver::INPUT_COMMAND_38, &values);
+                                    CommandReceiver::HandleHWCtrlCode values = {HVKCODE_SPACE_SPECIAL, modifierState};
+                                    sendCommand(CommandReceiver::CMD_HWKB_CTRL_CODE, &values);
                                 }
                             }
                             break;
@@ -168,8 +168,8 @@ namespace textinput {
 
                     if (ch == L' ') {
                         if (modifierState & KBD_HID_MOD_GUI) {
-                            CommandReceiver::Command38Data cmdData = {HVKCODE_SPACE_SPECIAL, modifierState};
-                            sendCommand(CommandReceiver::INPUT_COMMAND_38, &cmdData);
+                            CommandReceiver::HandleHWCtrlCode cmdData = {HVKCODE_SPACE_SPECIAL, modifierState};
+                            sendCommand(CommandReceiver::CMD_HWKB_CTRL_CODE, &cmdData);
                         }
                     } else if (ch != L'\0') {
                         bool chValid = true;
@@ -209,8 +209,8 @@ namespace textinput {
                             }
 
                             ch = (wchar_t)convertWCCode(ch);
-                            CommandReceiver::Command0Data cmdData = {ch, modifierState, true, false, 0};
-                            sendCommand(CommandReceiver::INPUT_COMMAND_0, &cmdData);
+                            CommandReceiver::InputChar cmdData = {ch, modifierState, true, false, 0};
+                            sendCommand(CommandReceiver::CMD_INPUT_CHAR, &cmdData);
                             if (mgr()->getLanguage() == CN) {
                                 if (ch == L'“' || ch == L'”') {
                                     mbDoubleQuoteR = !mbDoubleQuoteR;
@@ -266,8 +266,8 @@ namespace textinput {
                             }
                         }
                         if (shouldSendHwKeycode) {
-                            CommandReceiver::Command38Data cmdData = {hwCode, modifierState};
-                            sendCommand(CommandReceiver::INPUT_COMMAND_38, &cmdData);
+                            CommandReceiver::HandleHWCtrlCode cmdData = {hwCode, modifierState};
+                            sendCommand(CommandReceiver::CMD_HWKB_CTRL_CODE, &cmdData);
                         }
                     }
 
@@ -321,7 +321,7 @@ namespace textinput {
                         case KBD_KEY_KEYBOARD_R_SHIFT:
                             mbShiftHeld = false;
                             if (mgr()->getToolBar()->isQwerty() && mgr()->getPCKeyboard()->isLangKeyActive()) {
-                                sendCommand(CommandReceiver::INPUT_COMMAND_46, NULL);
+                                sendCommand(CommandReceiver::CMD_HW_SHIFT_TAPPED, NULL);
                             }
                             return false;
                     }

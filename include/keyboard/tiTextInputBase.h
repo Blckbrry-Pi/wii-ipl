@@ -116,54 +116,54 @@ namespace textinput {
     class CommandReceiver : public Base {
     public:
         typedef enum INPUT_COMMAND {
-            INPUT_COMMAND_0 = 0,             // 0
-            INPUT_COMMAND_1,                 // 1 Backspace
-            INPUT_COMMAND_2,                 // 2 Delete Forward
-            INPUT_COMMAND_3,                 // 3
-            INPUT_COMMAND_4,                 // 4 (might not exist)
-            INPUT_COMMAND_5,                 // 5
-            INPUT_COMMAND_6,                 // 6 Confirm Input
-            INPUT_COMMAND_7,                 // 7
-            INPUT_COMMAND_8,                 // 8
-            INPUT_COMMAND_9,                 // 9
-            INPUT_COMMAND_10,                // 10
-            INPUT_COMMAND_11,                // 11
-            INPUT_COMMAND_12,                // 12 (might not exist)
-            INPUT_COMMAND_13,                // 13
-            INPUT_COMMAND_POINT_TRIG,        // 14
-            INPUT_COMMAND_POINT_RELEASE,     // 15
-            INPUT_COMMAND_POINT_HOLD,        // 16
-            INPUT_COMMAND_17,                // 17
-            INPUT_COMMAND_18,                // 18 Update Translate Mode
-            INPUT_COMMAND_19,                // 19 Change Kana Mode
-            INPUT_COMMAND_20,                // 20 Set Fix Mode
-            INPUT_COMMAND_21,                // 21
-            INPUT_COMMAND_22,                // 22
-            INPUT_COMMAND_23,                // 23
-            INPUT_COMMAND_24,                // 24 Do Scroll
-            INPUT_COMMAND_25,                // 25 Toggle Kana Dakuten
-            INPUT_COMMAND_26,                // 26 Toggle Kana Handakuten
-            INPUT_COMMAND_27,                // 27 Cycle Kana (Normal -> Dakuten -> Handakuten -> Small -> Normal)
-            INPUT_COMMAND_28,                // 28 Toggle Kana Small
-            INPUT_COMMAND_SET_PREDICT_MODE,  // 29
-            INPUT_COMMAND_30,                // 30
-            INPUT_COMMAND_GET_PREDICT_MODE,  // 31
-            INPUT_COMMAND_32,                // 32
-            INPUT_COMMAND_33,                // 33
-            INPUT_COMMAND_34,                // 34
-            INPUT_COMMAND_35,                // 35 Clip String to Max Row Count
-            INPUT_COMMAND_36,                // 36 Set String Length
-            INPUT_COMMAND_37,                // 37
-            INPUT_COMMAND_38,                // 38 Process HW Keyboard Code
-            INPUT_COMMAND_39,                // 39 Dead Key Confirm
-            INPUT_COMMAND_40,                // 40
-            INPUT_COMMAND_41,                // 41 Notify Mode Changed
-            INPUT_COMMAND_42,                // 42 Left Arrow Pressed
-            INPUT_COMMAND_43,                // 43 Right Arrow Pressed
-            INPUT_COMMAND_44,                // 44 Up Arrow Pressed
-            INPUT_COMMAND_45,                // 45 Down Arrow Pressed
-            INPUT_COMMAND_46,                // 46 Shift Tapped(?)
-            INPUT_COMMAND_47,                // 47
+            CMD_INPUT_CHAR = 0,          // Input Character
+            CMD_BACKSPACE,               // Backspace
+            CMD_DEL_FORWARD,             // Delete Forward
+            CMD_INPUT_INPUTTING,         // Input Inputting (Cell phone initial press)
+            INPUT_COMMAND_4,             // 4  (might not exist)
+            CMD_CONFIRM_INPUTTING,       // Confirm Inputting (Cell Phone press stale (timeout or cursor left))
+            CMD_CONFIRM_INPUT,           // Confirm Input
+            CMD_ENTER,                   // Enter/Return (Accepts prediction or line feeds)
+            CMD_DPAD_L,                  // DPAD Left
+            CMD_DPAD_R,                  // DPAD Right
+            CMD_DPAD_U,                  // DPAD Up
+            CMD_DPAD_D,                  // DPAD Down
+            CMD_AFTER_TB_A_BTN_TRIG,     // After Texbox A Button Trig
+            CMD_AFTER_TB_A_BTN_RELEASE,  // After Texbox A Button Release
+            CMD_TEXTBOX_A_BTN_TRIG,      // Textbox A Button Trig
+            CMD_TEXTBOX_A_BTN_RELEASE,   // Textbox A Button Release
+            CMD_TEXTBOX_A_BTN_HOLD,      // Textbox A Button Hold
+            INPUT_COMMAND_17,            // 17 Unknown (Something to do with romaji and Atok?)
+            CMD_SET_TRANSLATE_MODE,      // Update Translate Mode
+            CMD_CHANGE_KANA_MODE,        // Change Kana Mode
+            CMD_SET_FIX_MODE,            // Set Fix Mode
+            CMD_COMMIT_PREDICTED,        // Commit Predicted
+            CMD_SET_PREDICTED_IDX,       // Update Predict Selection
+            CMD_CLEAR_PREDICTED_IDX,     // Clear Predict Selection
+            CMD_DO_SCROLL,               // Do Scroll
+            CMD_KANA_TOGGLE_DAKUTEN,     // Toggle Kana Dakuten
+            CMD_KANA_TOGGLE_HANDAKU,     // Toggle Kana Handakuten
+            CMD_KANA_CYCLE_TYPES,        // Cycle Kana (Normal -> Dakuten -> Handakuten -> Small -> Normal)
+            CMD_KANA_TOGGLE_SMALL,       // Toggle Kana Small
+            CMD_SET_PREDICT_MODE,        // Set Predict Mode
+            INPUT_COMMAND_30,            // After Update Zi Predict Mode
+            CMD_GET_PREDICT_MODE,        // Get Predict Mode
+            CMD_ZI_HAS_PREDICTED,        // Zi Has Predicted
+            CMD_SETUP_SENTENCE_CASE,     // Setup Sentence Capital
+            CMD_SET_CANDIDATES_INVALID,  // Set Candidates Invalid
+            CMD_GET_CANDIDATES_INVALID,  // Get Candidates Invalid
+            CMD_SET_STR_LENGTH,          // Set Length
+            CMD_TOUCH_FORM_IN_DISPLAY,   // Form touched while in Display mode
+            CMD_HWKB_CTRL_CODE,          // Handle HVKCode
+            CMD_CLEAR_DEADKEY,           // Dead Key Clear
+            CMD_CONVERT_ALL,             // Convert All (Dead Key & ATOK kana stuff)
+            CMD_NOTIFY_CHANGE_MODE,      // Notify Mode Changed
+            CMD_HW_ARROW_L,              // Hardware Keyboard Arrow Left
+            CMD_HW_ARROW_R,              // Hardware Keyboard Arrow Right
+            CMD_HW_ARROW_U,              // Hardware Keyboard Arrow Up
+            CMD_HW_ARROW_D,              // Hardware Keyboard Arrow Down
+            CMD_HW_SHIFT_TAPPED,         // Hardware Keyboard Shift Tapped
+            CMD_AFTER_SCROLL,            // After Scroll
         } INPUT_COMMAND;
         struct ChangePredictMode {
             int ePredictMode;    // 0x0
@@ -177,33 +177,35 @@ namespace textinput {
         struct Command3Or5Data {
             wchar_t ch;                      // 0x0
             u16 inputMode;                   // 0x2
-            bool unk_0x4;                    // 0x4
+            bool isDirect;                   // 0x4
             bool unk_0x5;                    // 0x5
             bool unk_0x6;                    // 0x6
             bool unk_0x7;                    // 0x7
             const void* paneNameToCharCode;  // 0x8
         };
 
-        struct Command0Data {
+        struct InputChar {
             wchar_t ch;               // 0x0
             u32 inputFlags;           // 0x4
             u8 bCopyTranslateModes;   // 0x8
             u8 bUseCombiningAccents;  // 0x9
             u32 unk_0xC;              // 0xC, not sure if this exists???
+
+            static const u32 FLAG_NONE = 0b00;
+            static const u32 FLAG_CAPS = 0b10;
+            static const u32 FLAG_SHIFT = 0b01;
         };
 
-        struct ChangeKanaModeData {
+        struct ChangeKanaMode {
             bool bKanaOn;  // 0x0
-            // u8 _padding_0x1[3];  // 0x1
         };
-        struct SetFixModeData {
+        struct SetFixMode {
             bool bFixOn;  // 0x0
-            // u8 _padding_0x1[3];  // 0x1
         };
 
-        struct Command38Data {  // HWKB Ctrl Code
-            HVKCode ctrlCode;   // 0x0
-            u32 flags;          // 0x4
+        struct HandleHWCtrlCode {  // HWKB Ctrl Code
+            HVKCode ctrlCode;      // 0x0
+            u32 flags;             // 0x4
         };
 
         struct FormPress {

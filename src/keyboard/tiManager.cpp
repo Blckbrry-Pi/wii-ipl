@@ -219,7 +219,7 @@ namespace textinput {
         bool updateRes = (keyboardUpdateRes | candBoxUpdateRes) | (inputFormUpdateRes | toolbarUpdateRes);
 
         if (wasQwerty != mpToolBar->isQwerty()) {
-            getInputForm()->onCommand(CommandReceiver::INPUT_COMMAND_6, NULL);
+            getInputForm()->onCommand(CommandReceiver::CMD_CONFIRM_INPUT, NULL);
 
             mpCandidateBox->checkValidation();
             if (mpToolBar->isQwerty()) {
@@ -256,7 +256,7 @@ namespace textinput {
         bool updateRes = (keyboardUpdateRes | candBoxUpdateRes) | (inputFormUpdateRes | toolbarUpdateRes);
 
         if (wasQwerty != mpToolBar->isQwerty()) {
-            getInputForm()->onCommand(CommandReceiver::INPUT_COMMAND_6, NULL);
+            getInputForm()->onCommand(CommandReceiver::CMD_CONFIRM_INPUT, NULL);
 
             mpCandidateBox->checkValidation();
             if (mpToolBar->isQwerty()) {

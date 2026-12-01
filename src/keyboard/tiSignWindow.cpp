@@ -131,7 +131,7 @@ namespace textinput {
                 mpLangDepData = &csLanguageDependencyData[getLanguage()];
             }
             void Base::onKey(u32 event, void* data) {
-                if (event == 4) {
+                if (event == gui::EventHandler::ON_TRIG) {
                     VKeyCode keyCode = getVKeyCode((const char*)data);
                     if (keyCode != VCODE_MAX) {
                         switch (keyCode) {
@@ -154,12 +154,12 @@ namespace textinput {
                             CommandReceiver::Command3Or5Data cmdData = {enteredCharCode, 3, mbOpenFlag, false, false, false, NULL};
 
                             if (mpMgr->getInputForm()->isAtokActive()) {
-                                cmdData.unk_0x4 = 1;
+                                cmdData.isDirect = true;
                             }
                             if (meLanguage == KR || meLanguage == CN) {
-                                cmdData.unk_0x4 = 1;
+                                cmdData.isDirect = true;
                             }
-                            sendCommand(5, &cmdData);
+                            sendCommand(CommandReceiver::CMD_CONFIRM_INPUTTING, &cmdData);
                         }
                     }
                 }
@@ -254,7 +254,7 @@ namespace textinput {
                 Base::onKey(event, data);
 
                 const char* boundingBoxName = (const char*)data;
-                if (event == 4) {
+                if (event == gui::EventHandler::ON_TRIG) {
                     VKeyCode ctrlKeyCode = getVKeyCode(boundingBoxName);
                     if (ctrlKeyCode != VCODE_MAX) {
                         switch (ctrlKeyCode) {
@@ -270,7 +270,7 @@ namespace textinput {
                     } else {
                         wchar_t charCode = getWCharCode(mpLangDepData->paneNameToCharCode, boundingBoxName, mPageIdx);
                         if (charCode != L'\0' && mpKeyboard->getType() == 0) {
-                            sendCommand(39, NULL);
+                            sendCommand(CommandReceiver::CMD_CLEAR_DEADKEY, NULL);
                         }
                     }
                 }
@@ -283,11 +283,11 @@ namespace textinput {
 
 #ifdef VERSION_43J
                 if (meLanguage == JP) {
-                    sendCommand(6, NULL);
+                    sendCommand(CommandReceiver::INPUT_COMMAND_6, NULL);
                 }
 #endif
                 if (meLanguage == KR || meLanguage == CN) {
-                    sendCommand(6, NULL);
+                    sendCommand(CommandReceiver::CMD_CONFIRM_INPUT, NULL);
                 }
 
                 mbIsActive = true;
@@ -465,10 +465,10 @@ namespace textinput {
 
             void EventHandler::onTiEvent(gui::PaneComponent* paneComponent, u32 event, Input* input) {
                 const char* boundingName = paneComponent->getPane()->GetName();
-                if (mpLyt->isLocked() && event == 4)
+                if (mpLyt->isLocked() && event == ON_TRIG)
                     return;
-                if (event == 4 && (input->field_0x0C & 0x800) != 0) {
-                    mpLyt->onKey(4, (void*)boundingName);
+                if (event == ON_TRIG && (input->trig & WPAD_BUTTON_A)) {
+                    mpLyt->onKey(ON_TRIG, (void*)boundingName);
                 }
 
                 if (boundingName[0] == 'B') {
@@ -480,16 +480,16 @@ namespace textinput {
                     nw4rmanager::AnmPane* pane = mpLyt->searchAnmPane(paneName);
                     if (pane != NULL) {
                         switch (event) {
-                            case 4:
-                                if ((input->field_0x0C & 0x800) != 0)
+                            case ON_TRIG:
+                                if ((input->trig & WPAD_BUTTON_A))
                                     pane->onAnmEvent(nw4rmanager::AnmPane::PE_0);
                                 break;
 
-                            case 1:
+                            case ON_LEFT:
                                 pane->onAnmEvent(nw4rmanager::AnmPane::PE_2);
                                 break;
 
-                            case 0:
+                            case ON_POINT:
                                 mpEventObserver->onSE(sound::SE_SELECT);
                                 mpLyt->setPaneLastDrawReceived(pane->getPane());
                                 pane->onAnmEvent(nw4rmanager::AnmPane::PE_1);

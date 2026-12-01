@@ -907,7 +907,7 @@ namespace textinput {
                 result = toolbarRes | candidateBoxRes | inputFormRes | keyboardRes;
 
                 if (isQwerty != ToolBar()->isQwerty()) {
-                    InputForm()->onCommand(CommandReceiver::INPUT_COMMAND_6, NULL);
+                    InputForm()->onCommand(CommandReceiver::CMD_CONFIRM_INPUT, NULL);
                     CandidateBox()->checkValidation();
 
                     if (ToolBar()->isQwerty()) {
@@ -938,7 +938,7 @@ namespace textinput {
                 }
 
                 if (isQwerty != ToolBar()->isQwerty()) {
-                    InputForm()->onCommand(CommandReceiver::INPUT_COMMAND_6, NULL);
+                    InputForm()->onCommand(CommandReceiver::CMD_CONFIRM_INPUT, NULL);
                     CandidateBox()->checkValidation();
 
                     if (ToolBar()->isQwerty()) {

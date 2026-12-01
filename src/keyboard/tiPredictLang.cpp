@@ -211,11 +211,10 @@ namespace textinput {
         }
 
         void LayoutByNW4R::endToClose() {
-            // TODO - ???
-            inputform::Base::PredictMode mode;
-            sendCommand(31, &mode);
-            mode = mePredictMode;
-            sendCommand(29, &mode);
+            CommandReceiver::ChangePredictMode mode;
+            sendCommand(CommandReceiver::CMD_GET_PREDICT_MODE, &mode);
+            mode.ePredictMode = mePredictMode;
+            sendCommand(CommandReceiver::CMD_SET_PREDICT_MODE, &mode);
             if (mpCaller != NULL) {
                 mpCaller->update();
             }
@@ -370,7 +369,7 @@ namespace textinput {
                 if (pane != NULL) {
                     switch (event) {
                         case ON_TRIG: {
-                            if ((input->field_0x0C & 0x800)) {
+                            if (input->trig & WPAD_BUTTON_A) {
                                 pane->onAnmEvent(nw4rmanager::AnmPane::PE_0);
                             }
                             break;
@@ -387,7 +386,7 @@ namespace textinput {
                     }
                 }
 
-                if (event == ON_TRIG && (input->field_0x0C & 0x800)) {
+                if (event == ON_TRIG && (input->trig & WPAD_BUTTON_A)) {
                     char tmp[17];
                     // open-coded util::replaceChar
                     memset(tmp, 0, 17);

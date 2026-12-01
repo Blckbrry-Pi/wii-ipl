@@ -22,8 +22,8 @@ namespace textinput {
             // } Command19Data;
             typedef struct {
                 const char* paneName;
-                bool unk_0x4;  // 0x4
-                bool unk_0x5;  // 0x5
+                bool wasButtonB;  // 0x4
+                bool unk_0x5;     // 0x5
             } OnKeyData;
 
             struct ForcedName {
@@ -142,31 +142,24 @@ namespace textinput {
                 mpLangDepData = &csLanguageDependencyData[getLanguage()];
 
                 CommandReceiver::Command3Or5Data cmd = {};
-                sendCommand(CommandReceiver::INPUT_COMMAND_3, &cmd);
+                sendCommand(CommandReceiver::CMD_INPUT_INPUTTING, &cmd);
             }
             void Base::calc() {
             }
-            void Base::onKey(u32 param_2, void* param_3) {
-                bool boolInA;
-                // int iVar2;
-                VKeyCode code;
-                wchar_t wVar4;
-                int uVar5;
-                wchar_t uVar6;
-                const char* pressedPaneName;
-
+            void Base::onKey(u32 event, void* data) {
                 if (mbIsLocked != false) {
                     return;
                 }
-                pressedPaneName = ((OnKeyData*)param_3)->paneName;
-                if (param_2 == 4) {
-                    boolInA = ((OnKeyData*)param_3)->unk_0x4;
-                    code = getVKeyCode(pressedPaneName);
+                const char* pressedPaneName = ((OnKeyData*)data)->paneName;
+                if (event == gui::EventHandler::ON_TRIG) {
+                    bool wasButtonB = ((OnKeyData*)data)->wasButtonB;
+                    VKeyCode code = getVKeyCode(pressedPaneName);
+
                     if (code != VCODE_MAX) {
                         onCtrlKey_(code);
                     } else {
-                        if (!isZiActive() || getLanguage() == CN || (getLanguage() == KR && mInputMode != 0) || getInputType() == 1) {
-                            if (mpHeldButtonData == 0) {
+                        if (!isZiActive() || getLanguage() == CN || (getLanguage() == KR && mInputMode != INPUT_MODE_UNK_0) || getInputType() == 1) {
+                            if (mpHeldButtonData == NULL) {
                                 InputMode apparentInputMode = mInputMode;
                                 if (getLanguage() == JP && apparentInputMode == INPUT_MODE_ABC_UPPER) {
                                     if (!mbIsUpperCase) {
@@ -176,7 +169,7 @@ namespace textinput {
                                     apparentInputMode = INPUT_MODE_ABC_LOWER;
                                 }
                                 mpHeldButtonData = getPaneNameToCharCode(pressedPaneName, mpLangDepData->keySets[apparentInputMode]);
-                                if (boolInA) {
+                                if (wasButtonB) {
                                     mHeldButtonCharIdx = 0xf;
                                     while (mpHeldButtonData->wc[mHeldButtonCharIdx] == L'\0') {
                                         mHeldButtonCharIdx--;
@@ -185,12 +178,11 @@ namespace textinput {
                                     mHeldButtonCharIdx = 0;
                                 }
                             } else {
-                                if (boolInA) {
+                                if (wasButtonB) {
                                     mHeldButtonCharIdx--;
                                 } else {
                                     mHeldButtonCharIdx++;
                                 }
-                                // uVar5 = unk_0x14;
                                 if (mHeldButtonCharIdx == 0x10) {
                                     mHeldButtonCharIdx = 0;
                                 } else if (mHeldButtonCharIdx < 0) {
@@ -209,19 +201,19 @@ namespace textinput {
                                 cmdData.paneNameToCharCode = mpHeldButtonData;
 
                                 if (getInputType() == 1 && mpHeldButtonData->wc[1] != L'0' && mpHeldButtonData->wc[0] != L' ') {
-                                    cmdData.unk_0x4 = 1;
+                                    cmdData.isDirect = true;
                                 }
                                 if (getLanguage() == KR && mInputMode != INPUT_MODE_UNK_0) {
-                                    cmdData.unk_0x4 = 1;
+                                    cmdData.isDirect = true;
                                 }
                                 if (getLanguage() == CN && mInputMode != INPUT_MODE_UNK_0) {
-                                    cmdData.unk_0x4 = 1;
+                                    cmdData.isDirect = true;
                                 }
                                 if (mpHeldButtonData->wc[1] == L'\0') {
                                     if (mbIsNumericWithDot && cmdData.ch == L'*') {
                                         cmdData.ch = L'.';
                                     }
-                                    sendCommand(5, &cmdData);
+                                    sendCommand(CommandReceiver::CMD_CONFIRM_INPUTTING, &cmdData);
                                     mHeldButtonCharIdx = 0;
                                     mpHeldButtonData = NULL;
                                 } else {
@@ -229,7 +221,7 @@ namespace textinput {
                                         getInputMode() != INPUT_MODE_ABC_UPPER) {
                                         cmdData.ch = L'　';  // Ideographic space U+3000
                                     }
-                                    sendCommand(3, &cmdData);
+                                    sendCommand(CommandReceiver::CMD_INPUT_INPUTTING, &cmdData);
                                 }
                             }
                         } else {
@@ -241,14 +233,14 @@ namespace textinput {
                                 CommandReceiver::Command3Or5Data cmdData = {ch, mInputMode, false, false, false, false, mpHeldButtonData};
 
                                 bool local_78[1];
-                                sendCommand(32, local_78);
+                                sendCommand(CommandReceiver::CMD_ZI_HAS_PREDICTED, local_78);
                                 if (ch == L'0' && getLanguage() != KR) {
                                     if (local_78[0] != '\0') {
-                                        sendCommand(CommandReceiver::INPUT_COMMAND_6, NULL);
+                                        sendCommand(CommandReceiver::CMD_CONFIRM_INPUT, NULL);
                                     }
 
                                     CommandReceiver::Command3Or5Data cmdData2 = {L' ', mInputMode, true, false, true, false, mpHeldButtonData};
-                                    sendCommand(5, &cmdData2);
+                                    sendCommand(CommandReceiver::CMD_CONFIRM_INPUTTING, &cmdData2);
                                     mHeldButtonCharIdx = 0;
                                     mpHeldButtonData = NULL;
                                 } else {
@@ -259,30 +251,30 @@ namespace textinput {
                                         cmdData.paneNameToCharCode = getPaneNameToCharCode(pressedPaneName, mpLangDepData->keySets[1]);
                                     }
                                     cmdData.ch = convertToZiCellphoneInput_(cmdData.ch);
-                                    sendCommand(5, &cmdData);
+                                    sendCommand(CommandReceiver::CMD_CONFIRM_INPUTTING, &cmdData);
                                 }
                             }
                         }
                     }
                 }
-                if (param_2 == 1 && mpHeldButtonData != NULL && util::strcmp(pressedPaneName, mpHeldButtonData->szPaneName)) {
-                    uVar6 = mpHeldButtonData->wc[mHeldButtonCharIdx];
-                    if (uVar6 != L'゛' && uVar6 != L'゜') {  // Voiced & semi-voiced sound marks (U+309B & U+309C)
-                        if (getLanguage() == 0 && uVar6 == L' ' && getInputMode() != 4 && getInputMode() != 2) {
-                            uVar6 = L'　';  // Ideographic space U+3000
+                if (event == gui::EventHandler::ON_LEFT && mpHeldButtonData != NULL && util::strcmp(pressedPaneName, mpHeldButtonData->szPaneName)) {
+                    wchar_t currCh = mpHeldButtonData->wc[mHeldButtonCharIdx];
+                    if (currCh != L'゛' && currCh != L'゜') {  // Voiced & semi-voiced sound marks (U+309B & U+309C)
+                        if (getLanguage() == 0 && currCh == L' ' && getInputMode() != 4 && getInputMode() != 2) {
+                            currCh = L'　';  // Ideographic space U+3000
                         }
 
-                        CommandReceiver::Command3Or5Data cmdData = {uVar6, INPUT_MODE_UNK_0, false, false, true, false, mpHeldButtonData};
+                        CommandReceiver::Command3Or5Data cmdData = {currCh, INPUT_MODE_UNK_0, false, false, true, false, mpHeldButtonData};
                         if (getInputType() == 1) {
-                            cmdData.unk_0x4 = true;
+                            cmdData.isDirect = true;
                         }
                         if (getLanguage() == KR && mInputMode != INPUT_MODE_UNK_0) {
-                            cmdData.unk_0x4 = true;
+                            cmdData.isDirect = true;
                         }
                         if (getLanguage() == CN && mInputMode != INPUT_MODE_UNK_0) {
-                            cmdData.unk_0x4 = true;
+                            cmdData.isDirect = true;
                         }
-                        sendCommand(5, &cmdData);
+                        sendCommand(CommandReceiver::CMD_CONFIRM_INPUTTING, &cmdData);
                     }
                     mHeldButtonCharIdx = 0;
                     mpHeldButtonData = NULL;
@@ -291,25 +283,25 @@ namespace textinput {
             void Base::onCtrlKey_(VKeyCode code) {
                 switch (code) {
                     case VCODE_RETURN:
-                        sendCommand(7, NULL);
+                        sendCommand(CommandReceiver::CMD_ENTER, NULL);
                         break;
                     case VCODE_DELETE:
-                        sendCommand(1, NULL);
+                        sendCommand(CommandReceiver::CMD_BACKSPACE, NULL);
                         break;
                     case VCODE_MODE_HIRAGANA:
-                        sendCommand(6, NULL);
+                        sendCommand(CommandReceiver::CMD_CONFIRM_INPUT, NULL);
                         changeInputMode(INPUT_MODE_UNK_0);
                         break;
                     case VCODE_MODE_KATAKANA:
-                        sendCommand(6, NULL);
+                        sendCommand(CommandReceiver::CMD_CONFIRM_INPUT, NULL);
                         changeInputMode(INPUT_MODE_ABC_LOWER);
                         break;
                     case VCODE_QWERTY_ON:
-                        sendCommand(6, NULL);
+                        sendCommand(CommandReceiver::CMD_CONFIRM_INPUT, NULL);
                         changeInputMode(INPUT_MODE_ABC_UPPER);
                         break;
                     case VCODE_SPECIAL_INPUT:
-                        sendCommand(6, NULL);
+                        sendCommand(CommandReceiver::CMD_CONFIRM_INPUT, NULL);
                         changeInputMode(INPUT_MODE_NUMERIC);
                         break;
                     case VCODE_MORE_CHARS:
@@ -329,10 +321,10 @@ namespace textinput {
             }
             void Base::updateFromReceiver(u32 command, void* data) {
                 if (getLanguage() != JP) {
-                    if ((int)command == 33) {
+                    if ((int)command == CommandReceiver::CMD_SETUP_SENTENCE_CASE) {
                         setAbcMode(1);
                     }
-                    if ((int)command == 5 && !((CommandReceiver::Command3Or5Data*)data)->unk_0x5) {
+                    if ((int)command == CommandReceiver::CMD_CONFIRM_INPUTTING && !((CommandReceiver::Command3Or5Data*)data)->unk_0x5) {
                         setAbcMode(0);
                         mbNextIsCapital = false;
                     }
@@ -340,17 +332,17 @@ namespace textinput {
             }
             void Base::onActive() {
                 u8 cmd18[4] = {0, 0, 0, 0};
-                sendCommand(18, cmd18);
+                sendCommand(CommandReceiver::CMD_SET_TRANSLATE_MODE, cmd18);
                 if (mInputMode == INPUT_MODE_UNK_0) {
-                    CommandReceiver::ChangeKanaModeData kanaMode = {1};
-                    sendCommand(CommandReceiver::INPUT_COMMAND_19, &kanaMode);
+                    CommandReceiver::ChangeKanaMode kanaMode = {1};
+                    sendCommand(CommandReceiver::CMD_CHANGE_KANA_MODE, &kanaMode);
                 }
                 if (mInputMode == INPUT_MODE_ABC_LOWER) {
-                    CommandReceiver::ChangeKanaModeData cmd19 = {0};
-                    sendCommand(19, &cmd19);
+                    CommandReceiver::ChangeKanaMode cmd19 = {0};
+                    sendCommand(CommandReceiver::CMD_CHANGE_KANA_MODE, &cmd19);
                 }
                 if (mInputMode == INPUT_MODE_UNK_0) {
-                    sendCommand(6, NULL);
+                    sendCommand(CommandReceiver::CMD_CONFIRM_INPUT, NULL);
                     changeInputMode(mInputMode);
                 }
                 updateFixMode();
@@ -369,19 +361,19 @@ namespace textinput {
                 }
 
                 if (newMode == INPUT_MODE_UNK_0) {
-                    CommandReceiver::ChangeKanaModeData cmd19 = {1};
-                    sendCommand(19, &cmd19);
+                    CommandReceiver::ChangeKanaMode cmd19 = {1};
+                    sendCommand(CommandReceiver::CMD_CHANGE_KANA_MODE, &cmd19);
                 }
                 if (newMode == INPUT_MODE_ABC_LOWER) {
-                    CommandReceiver::ChangeKanaModeData cmd19 = {0};
-                    sendCommand(19, &cmd19);
+                    CommandReceiver::ChangeKanaMode cmd19 = {0};
+                    sendCommand(CommandReceiver::CMD_CHANGE_KANA_MODE, &cmd19);
                 }
                 updateFixMode();
-                sendCommand(41, NULL);
+                sendCommand(CommandReceiver::CMD_NOTIFY_CHANGE_MODE, NULL);
             }
             bool Base::isZiActive() {
                 CommandReceiver::ChangePredictMode predictMode = {};
-                sendCommand(CommandReceiver::INPUT_COMMAND_GET_PREDICT_MODE, &predictMode);
+                sendCommand(CommandReceiver::CMD_GET_PREDICT_MODE, &predictMode);
 
                 bool enabled = predictMode.bPredictEnabled;
                 inputform::Base::PredictMode mode = (inputform::Base::PredictMode)predictMode.ePredictMode;
@@ -394,7 +386,7 @@ namespace textinput {
             }
             bool Base::isAtokActive() {
                 CommandReceiver::ChangePredictMode predictMode = {};
-                sendCommand(CommandReceiver::INPUT_COMMAND_GET_PREDICT_MODE, &predictMode);
+                sendCommand(CommandReceiver::CMD_GET_PREDICT_MODE, &predictMode);
                 bool enabled = predictMode.bPredictEnabled;
                 inputform::Base::PredictMode mode = (inputform::Base::PredictMode)predictMode.ePredictMode;
 
@@ -432,14 +424,14 @@ namespace textinput {
                         break;
 
                     case JP:
-                        bool local_18[1] = {};
+                        CommandReceiver::SetFixMode local_18 = {};
                         if (mInputMode == INPUT_MODE_ABC_LOWER_JP || mInputMode == INPUT_MODE_ABC_UPPER) {
                             // abcJP or ABCJP
-                            local_18[0] = 1;
+                            local_18.bFixOn = true;
                         } else {
-                            local_18[0] = 0;
+                            local_18.bFixOn = false;
                         }
-                        sendCommand(20, &local_18);
+                        sendCommand(CommandReceiver::CMD_SET_FIX_MODE, &local_18);
                         break;
                 }
             }
@@ -666,9 +658,10 @@ namespace textinput {
                 changeInputMode(mInputMode);
                 setLangKeyActive(true);
 
-                CommandReceiver::ChangePredictMode changePredictModeData = {};
-                sendCommand(31, &changePredictModeData);
-                updatePredictLanguage(&changePredictModeData);
+                CommandReceiver::ChangePredictMode prdcMode = {};
+                sendCommand(CommandReceiver::CMD_GET_PREDICT_MODE, &prdcMode);
+                updatePredictLanguage(&prdcMode);
+
                 initPaneLastDrawReceived();
                 mpLayout->Animate(false);
                 mpLayout->CalculateMtx(mDrawInfo);
@@ -695,13 +688,13 @@ namespace textinput {
             }
             void LayoutByNW4R::update() {
             }
-            void LayoutByNW4R::onKey(u32 param_2, void* param_3) {
-                Base::onKey(param_2, param_3);
+            void LayoutByNW4R::onKey(u32 event, void* data) {
+                Base::onKey(event, data);
 
                 if (mbIsLocked)
                     return;
-                const char* __s2 = ((OnKeyData*)param_3)->paneName;
-                if (param_2 != 4)
+                const char* __s2 = ((OnKeyData*)data)->paneName;
+                if (event != gui::EventHandler::ON_TRIG)
                     return;
 
                 VKeyCode code = getVKeyCode(__s2);
@@ -726,10 +719,10 @@ namespace textinput {
 
                     case VCODE_SPACE:
                         if (mpMgr->getInputForm()->canConvert()) {
-                            sendCommand(0x28, NULL);
+                            sendCommand(CommandReceiver::CMD_CONVERT_ALL, NULL);
                         } else {
-                            u32 local_28[4] = {0x200000, 0, 0x10000, 0};
-                            sendCommand(0, local_28);
+                            CommandReceiver::InputChar local_28 = {L' ', 0, false, true, 0};
+                            sendCommand(CommandReceiver::CMD_INPUT_CHAR, &local_28);
                         }
                         break;
 
@@ -752,7 +745,7 @@ namespace textinput {
                 Base::updateFromReceiver(command, data);
 
                 switch (command) {
-                    case 29:
+                    case CommandReceiver::CMD_SET_PREDICT_MODE:
                         updatePredictLanguage((CommandReceiver::ChangePredictMode*)data);
                         break;
                 }
@@ -884,10 +877,10 @@ namespace textinput {
             void LayoutByNW4R::changePredictLanguage() {
                 throwReleaseForAll();
 
-                GetPredictModeCmdData predictModeCmdData = {};
-                sendCommand(31, &predictModeCmdData);
+                GetPredictModeCmdData prdcMode = {};
+                sendCommand(CommandReceiver::CMD_GET_PREDICT_MODE, &prdcMode);
 
-                mpPredictLangDialog->open(predictModeCmdData.predictMode, this);
+                mpPredictLangDialog->open(prdcMode.predictMode, this);
             }
             void LayoutByNW4R::updatePredictLanguage(CommandReceiver::ChangePredictMode* changePredictMode) {
                 if (getLanguage() == JP)
@@ -1015,7 +1008,7 @@ namespace textinput {
                         if (mpHeldButtonData != NULL) {
                             OnKeyData data = {};
                             data.paneName = mpHeldButtonData->szPaneName;
-                            onKey(1, &data);
+                            onKey(gui::EventHandler::ON_LEFT, &data);
                         }
                         changeAnimationAllToNormal();
                         mpMgr->getToolBar()->setQwertyWithSE(true);
@@ -1239,20 +1232,16 @@ namespace textinput {
                     pane = (CellPhoneAnmPane*)mpLyt->searchAnmPane(acStack_3c);
                     if (pane != NULL) {
                         switch (event) {
-                            case nw4rmanager::AnmPane::PE_4:
-                                if ((input->field_0x0C & 0x800) == 0) {
-                                    if ((input->field_0x0C & 0x400) == 0)
-                                        break;
-                                    if (!isKeyPane(paneName))
-                                        break;
-                                }
+                            case ON_TRIG:
+                                if (!(input->trig & WPAD_BUTTON_A) && (!(input->trig & WPAD_BUTTON_B) || !isKeyPane(paneName)))
+                                    break;
 
                                 if (pane->getKeyType() == 1) {
                                     nw4r::ut::List& paneList = mpLyt->getAnmPaneList();
                                     CellPhoneAnmPane* currPane;
                                     for (currPane = (CellPhoneAnmPane*)nw4r::ut::List_GetNext(&paneList, NULL); currPane != NULL;
                                          currPane = (CellPhoneAnmPane*)nw4r::ut::List_GetNext(&paneList, currPane)) {
-                                        if (currPane != pane && ((CellPhoneAnmPane*)currPane)->getKeyType() == 1) {
+                                        if (currPane != pane && currPane->getKeyType() == 1) {
                                             currPane->onAnmEvent(nw4rmanager::AnmPane::PE_5);
                                         }
                                     }
@@ -1260,11 +1249,11 @@ namespace textinput {
                                 pane->onAnmEvent(nw4rmanager::AnmPane::PE_0);
                                 break;
 
-                            case nw4rmanager::AnmPane::PE_1:
+                            case ON_LEFT:
                                 pane->onAnmEvent(nw4rmanager::AnmPane::PE_2);
                                 break;
 
-                            case nw4rmanager::AnmPane::PE_0:
+                            case ON_POINT:
                                 mpEventObserver->onSE(sound::SE_SELECT);
                                 mpLyt->setPaneLastDrawReceived(pane->getPane());
                                 pane->onAnmEvent(nw4rmanager::AnmPane::PE_1);
@@ -1276,37 +1265,35 @@ namespace textinput {
                 // TODO: This is a thing.
                 OnKeyData local_54 = {};
                 local_54.paneName = paneName;
-                if (event == 4) {
-                    if ((input->field_0x0C & 0x800) != 0) {
-                        local_54.unk_0x4 = 0;
-                        mpLyt->onKey(4, &local_54);
-                    } else {
-                        if ((input->field_0x0C & 0x400) != 0) {
-                            if (isKeyPane(paneName)) {
-                                local_54.unk_0x4 = true;
-                                mpLyt->onKey(4, &local_54);
-                                paneComponent->setFlightDuration(input->field_0x00, 0);
-                            }
+                if (event == ON_TRIG) {
+                    if (input->trig & WPAD_BUTTON_A) {
+                        local_54.wasButtonB = false;
+                        mpLyt->onKey(ON_TRIG, &local_54);
+                    } else if (input->trig & WPAD_BUTTON_B) {
+                        if (isKeyPane(paneName)) {
+                            local_54.wasButtonB = true;
+                            mpLyt->onKey(ON_TRIG, &local_54);
+                            paneComponent->setFlightDuration(input->chan, 0);
                         }
                     }
                 }
                 if (event == nw4rmanager::AnmPane::PE_1) {
-                    mpLyt->onKey(1, &local_54);
+                    mpLyt->onKey(ON_LEFT, &local_54);
                 }
-                if (event == nw4rmanager::AnmPane::PE_2 && (input->field_0x10 & 0x800) != 0 && (input->field_0x0C & 0x800) == 0 &&
+                if (event == nw4rmanager::AnmPane::PE_2 && (input->hold & WPAD_BUTTON_A) && !(input->trig & WPAD_BUTTON_A) &&
                     (util::strcmp(csPaneNameNormalKey[13], paneName) || util::strcmp(csPaneNameNormalKey[16], paneName)) &&
-                    paneComponent->isDragging(input->field_0x00) != 0) {
-                    u32 flightDuration = mpLyt->getFlightDuration(input->field_0x00, paneName);
+                    paneComponent->isDragging(input->chan) != 0) {
+                    u32 flightDuration = mpLyt->getFlightDuration(input->chan, paneName);
                     if (flightDuration >= 30 && flightDuration % 9 == 0) {
                         util::replaceChar(acStack_50, 0x11, paneName, 0, 'W');
                         nw4rmanager::AnmPane* pane = mpLyt->searchAnmPane(acStack_50);
                         pane->onAnmEvent(nw4rmanager::AnmPane::PE_0);
-                        mpLyt->onKey(4, &local_54);
+                        mpLyt->onKey(ON_TRIG, &local_54);
                     }
                 }
-                if (event == nw4rmanager::AnmPane::PE_2 && mpLyt->getFlightDuration(input->field_0x00, paneName) == 0x5a) {
+                if (event == nw4rmanager::AnmPane::PE_2 && mpLyt->getFlightDuration(input->chan, paneName) == 90) {
                     local_54.unk_0x5 = true;
-                    mpLyt->onKey(1, &local_54);
+                    mpLyt->onKey(ON_LEFT, &local_54);
                 }
             }
 

@@ -343,15 +343,15 @@ namespace textinput {
                 default:
                     if (!mpZiString->isFix())
                         return false;
-                case 0:
-                case 1:
+                case PM_Off:
+                case PM_Atok:
                     return true;
             }
         }
 
         bool Base::checkHeadOfSentence(bool a) {
             u8 cmdData[1];
-            onCommand(INPUT_COMMAND_32, cmdData);
+            onCommand(CMD_ZI_HAS_PREDICTED, cmdData);
             if (cmdData[0])
                 return false;
 
@@ -465,14 +465,14 @@ namespace textinput {
             }
 
             CommandReceiver::ChangePredictMode cmdData;
-            onCommand(INPUT_COMMAND_GET_PREDICT_MODE, &cmdData);
+            onCommand(CMD_GET_PREDICT_MODE, &cmdData);
             cmdData.ePredictMode = predictMode;
-            onCommand(INPUT_COMMAND_SET_PREDICT_MODE, &cmdData);
+            onCommand(CMD_SET_PREDICT_MODE, &cmdData);
         }
 
         Base::PredictMode Base::getPredictMode() {
             CommandReceiver::ChangePredictMode cmdData;
-            onCommand(INPUT_COMMAND_GET_PREDICT_MODE, &cmdData);
+            onCommand(CMD_GET_PREDICT_MODE, &cmdData);
             return (Base::PredictMode)cmdData.ePredictMode;
         }
 
@@ -498,7 +498,7 @@ namespace textinput {
             tistring::Decolated* currString = getCurrentString(false);
             bool currStringIsMpString = currString == mpString;
             switch (command) {
-                case INPUT_COMMAND_40: {
+                case CMD_CONVERT_ALL: {
                     if (currString == mpUnfixString) {
                         if (LayoutGather::Singleton::getInstance().isHoldingShift()) {
                             onPressUp();
@@ -538,9 +538,9 @@ namespace textinput {
                     break;
                 }
 
-                case INPUT_COMMAND_0: {
-                    Command0Data* dataCmd0;
-                    dataCmd0 = (Command0Data*)data;
+                case CMD_INPUT_CHAR: {
+                    InputChar* dataCmd0;
+                    dataCmd0 = (InputChar*)data;
                     wchar_t ch = dataCmd0->ch;
                     u32 inputFlags = dataCmd0->inputFlags;
 
@@ -649,12 +649,12 @@ namespace textinput {
                         }
                     }
                     if (checkHeadOfSentence(true)) {
-                        onCommand(INPUT_COMMAND_33, NULL);
+                        onCommand(CMD_SETUP_SENTENCE_CASE, NULL);
                     }
                     break;
                 }
 
-                case INPUT_COMMAND_1: {
+                case CMD_BACKSPACE: {
                     if (currString->canBackSpace()) {
                         onSE(sound::SE_CHAR_DELETE);
                     } else {
@@ -700,12 +700,12 @@ namespace textinput {
                     }
                     meScrollFlag = SF_ScrollByBS;
                     if (checkHeadOfSentence(true)) {
-                        onCommand(INPUT_COMMAND_33, NULL);
+                        onCommand(CMD_SETUP_SENTENCE_CASE, NULL);
                     }
                     break;
                 }
 
-                case INPUT_COMMAND_2: {
+                case CMD_DEL_FORWARD: {
                     if (currString != mpString) {
                         onSE(sound::SE_CHAR_DELETE_ERROR);
                         return;
@@ -719,7 +719,7 @@ namespace textinput {
                     break;
                 }
 
-                case INPUT_COMMAND_7: {
+                case CMD_ENTER: {
                     if (currString == mpString) {
                         if (meLanguage == KR) {
                             if (getCurrentString(false)->isKanaFix() == 0) {
@@ -745,24 +745,19 @@ namespace textinput {
                         } else {
                             canLineFeed = mpManager->getCellPhoneKeyboard()->isLineFeedEnabled();
                         }
-                        bool bVar1 = true;
+                        bool handlePredict = true;
                         if (mpString->isKanaFix()) {
-                            bool bVar2 = false;
-                            if (canLineFeed && muLimitRowNum >= getLine() + 1U) {
-                                bVar2 = true;
-                            }
-                            if (!bVar2) {
-                                bVar1 = false;
+                            bool canLineFeedWithinBounds = canLineFeed && muLimitRowNum >= getLine() + 1U;
+                            if (!canLineFeedWithinBounds) {
+                                handlePredict = false;
                             }
                         }
 
-                        bool bVar2 = true;
-                        if (muLimitRowNum >= getLine() + 1U) {
-                            if (mpManager->getCandidateBox()->isActive() == 0) {
-                                bVar2 = false;
-                            }
+                        bool hasError = true;
+                        if (muLimitRowNum >= getLine() + 1U && !mpManager->getCandidateBox()->isActive()) {
+                            hasError = false;
                         }
-                        if (bVar1) {
+                        if (handlePredict) {
                             onSE(sound::SE_CHAR_DECIDE);
                             mpString->getCursorPos();
                             mpString->inputChar(L'\n');
@@ -775,11 +770,10 @@ namespace textinput {
 #endif
                                 }
                             }
+                        } else if (hasError) {
+                            onSE(sound::SE_CHAR_DELETE_ERROR);
+                            return;
                         } else {
-                            if (bVar2) {
-                                onSE(sound::SE_CHAR_DELETE_ERROR);
-                                return;
-                            }
                             return;
                         }
                     } else if (currString == mpZiString) {
@@ -807,18 +801,18 @@ namespace textinput {
 
                     meScrollFlag = SF_ScrollOn;
                     if (checkHeadOfSentence(true)) {
-                        onCommand(INPUT_COMMAND_33, NULL);
+                        onCommand(CMD_SETUP_SENTENCE_CASE, NULL);
                     }
                     break;
                 }
 
-                case INPUT_COMMAND_6: {
+                case CMD_CONFIRM_INPUT: {
                     confirmInput_();
                     meScrollFlag = SF_ScrollOn;
                     break;
                 }
 
-                case INPUT_COMMAND_3: {
+                case CMD_INPUT_INPUTTING: {
                     if (mePredictMode == PM_Cn && currString == mpZiString) {
                         mbZuSelected = false;
                     }
@@ -826,13 +820,13 @@ namespace textinput {
                     break;
                 }
 
-                case INPUT_COMMAND_5: {
+                case CMD_CONFIRM_INPUTTING: {
                     Command3Or5Data* dataCmd5 = (Command3Or5Data*)data;
                     if (dataCmd5->ch == L'\0') {
                         return;
                     }
 
-                    confirmInputting_(dataCmd5->ch, dataCmd5->unk_0x4, dataCmd5->inputMode, dataCmd5->unk_0x6, (void*)dataCmd5->paneNameToCharCode);
+                    confirmInputting_(dataCmd5->ch, dataCmd5->isDirect, dataCmd5->inputMode, dataCmd5->unk_0x6, (void*)dataCmd5->paneNameToCharCode);
                     if (!dataCmd5->unk_0x7) {
                         if (dataCmd5->unk_0x6) {
                             onSE(sound::SE_CHAR_DECIDE);
@@ -842,35 +836,35 @@ namespace textinput {
                     }
                     meScrollFlag = SF_ScrollOn;
                     if (checkHeadOfSentence(true)) {
-                        onCommand(INPUT_COMMAND_33, NULL);
+                        onCommand(CMD_SETUP_SENTENCE_CASE, NULL);
                     }
                     break;
                 }
 
-                case INPUT_COMMAND_8:
+                case CMD_DPAD_L:
                     if (currString == mpString) {
                         onPressLeft();
                     } else {
                         onHKBCtrlCode(HVKCODE_ARROW_L, 0);
                     }
                     return;
-                case INPUT_COMMAND_9:
+                case CMD_DPAD_R:
                     if (currString == mpString) {
                         onPressRight();
                     } else {
                         onHKBCtrlCode(HVKCODE_ARROW_R, 0);
                     }
                     return;
-                case INPUT_COMMAND_10:
+                case CMD_DPAD_U:
                     onPressUp();
                     return;
-                case INPUT_COMMAND_11:
+                case CMD_DPAD_D:
                     onPressDown();
                     return;
-                case INPUT_COMMAND_24:
+                case CMD_DO_SCROLL:
                     doScroll((Scroll*)data);
                     return;
-                case INPUT_COMMAND_POINT_TRIG: {
+                case CMD_TEXTBOX_A_BTN_TRIG: {
                     nw4r::math::VEC2* cmdDataTrig = (nw4r::math::VEC2*)data;
                     if (currStringIsMpString && currString->isKanaFix()) {
                         nw4r::math::VEC2 topLeft = getGlobalLeftTopPos();
@@ -878,27 +872,27 @@ namespace textinput {
 
                         onSE(sound::SE_CHAR_CURSOR);
 
-                        onCommand(INPUT_COMMAND_12, NULL);
+                        onCommand(CMD_AFTER_TB_A_BTN_TRIG, NULL);
 
                         mpManager->getHWKeyboard()->resetQuotes();
                         mpUnfixString->resetRelation();
                         updateCandidateState_();
                     } else {
                         onSE(sound::SE_CHAR_DECIDE);
-                        onCommand(INPUT_COMMAND_6, NULL);
+                        onCommand(CMD_CONFIRM_INPUT, NULL);
                     }
                     return;
                 }
-                case INPUT_COMMAND_POINT_RELEASE: {
+                case CMD_TEXTBOX_A_BTN_RELEASE: {
                     nw4r::math::VEC2* cmdDataRelease = (nw4r::math::VEC2*)data;
                     if (currString->isOnSustain()) {
                         nw4r::math::VEC2 topLeft = getGlobalLeftTopPos();
                         currString->setCursorPos(calcCursorPos(cmdDataRelease->x - topLeft.x, cmdDataRelease->y - topLeft.y));
-                        onCommand(INPUT_COMMAND_13, NULL);
+                        onCommand(CMD_AFTER_TB_A_BTN_RELEASE, NULL);
                     }
                     return;
                 }
-                case INPUT_COMMAND_POINT_HOLD: {
+                case CMD_TEXTBOX_A_BTN_HOLD: {
                     nw4r::math::VEC2* cmdDataHold = (nw4r::math::VEC2*)data;
                     if (currString->isOnSustain()) {
                         nw4r::math::VEC2 topLeft = getGlobalLeftTopPos();
@@ -922,7 +916,7 @@ namespace textinput {
                         break;
                     if (*(bool*)data) {
                         mpUnfixString->confirm(NULL);
-                        onCommand(INPUT_COMMAND_6, NULL);
+                        onCommand(CMD_CONFIRM_INPUT, NULL);
 
                         CandidateBoxCaller::resetCandidate();
                         CandidateBoxCaller::updateCandidate();
@@ -935,7 +929,7 @@ namespace textinput {
                     }
 #endif
                     break;
-                case INPUT_COMMAND_21:
+                case CMD_COMMIT_PREDICTED:
                     if (mbPredictOn) {
                         if (mePredictMode == PM_Atok) {
                             if (mpUnfixString->isConverting()) {
@@ -966,38 +960,37 @@ namespace textinput {
                     }
                     meScrollFlag = SF_ScrollOn;
                     break;
-                case INPUT_COMMAND_18: {
-                    tistring::Decolated::TranslateMode translateModeA = *(tistring::Decolated::TranslateMode*)data;
-                    tistring::Decolated::TranslateMode translateModeB = *(tistring::Decolated::TranslateMode*)data;
+                case CMD_SET_TRANSLATE_MODE: {
+                    tistring::Decolated::TranslateMode atokTM = *(tistring::Decolated::TranslateMode*)data;
                     if (meLanguage != JP && meLanguage != KR) {
-                        translateModeA = tistring::Decolated::TM_NONE;
+                        atokTM = tistring::Decolated::TM_NONE;
                     }
-                    translateModeB = translateModeA;
+                    tistring::Decolated::TranslateMode decolatedTM = atokTM;
                     if (meLanguage == KR) {
-                        if (translateModeA != tistring::Decolated::TM_NONE) {
-                            translateModeB = tistring::Decolated::TM_ROMAJI_KANAFIX;
+                        if (atokTM != tistring::Decolated::TM_NONE) {
+                            decolatedTM = tistring::Decolated::TM_ROMAJI_KANAFIX;
                         }
                     } else if (meLanguage == CN) {
-                        translateModeB = tistring::Decolated::TM_NONE;
+                        decolatedTM = tistring::Decolated::TM_NONE;
                     }
 
                     mpString->getCursorPos();
-                    mpString->setTranslateMode(translateModeB);
+                    mpString->setTranslateMode(decolatedTM);
                     mpString->getCursorPos();
-                    mpUnfixString->setTranslateMode(translateModeA);
+                    mpUnfixString->setTranslateMode(atokTM);
                     break;
                 }
-                case INPUT_COMMAND_19:
+                case CMD_CHANGE_KANA_MODE:
                     mpUnfixString->changeKanaMode(*(bool*)data);
                     break;
-                case INPUT_COMMAND_20:
+                case CMD_SET_FIX_MODE:
                     mpUnfixString->setFixMode(*(bool*)data);
                     break;
-                case INPUT_COMMAND_22:
+                case CMD_SET_PREDICTED_IDX:
                     moveCandidateToIdx(*(s32*)data);
                     meScrollFlag = SF_ScrollOn;
                     return;
-                case INPUT_COMMAND_23:
+                case CMD_CLEAR_PREDICTED_IDX:
                     if (mbPredictOn) {
                         PredictMode predictMode = mePredictMode;
                         if (mePredictMode == PM_Atok) {
@@ -1010,22 +1003,22 @@ namespace textinput {
                         return;
                     }
                     break;
-                case INPUT_COMMAND_25:
+                case CMD_KANA_TOGGLE_DAKUTEN:
                     currString->converDakuten();
                     onSE(sound::SE_CHAR_INPUT);
                     break;
-                case INPUT_COMMAND_26:
+                case CMD_KANA_TOGGLE_HANDAKU:
                     currString->converHandaku();
                     onSE(sound::SE_CHAR_INPUT);
                     break;
-                case INPUT_COMMAND_27:
+                case CMD_KANA_CYCLE_TYPES:
                     currString->convertAll();
                     break;
-                case INPUT_COMMAND_28:
+                case CMD_KANA_TOGGLE_SMALL:
                     currString->converSmall();
                     onSE(sound::SE_CHAR_INPUT);
                     break;
-                case CommandReceiver::INPUT_COMMAND_SET_PREDICT_MODE: {
+                case CommandReceiver::CMD_SET_PREDICT_MODE: {
                     CommandReceiver::ChangePredictMode* cmdDataSetPM = (CommandReceiver::ChangePredictMode*)data;
                     mePredictMode = (PredictMode)cmdDataSetPM->ePredictMode;
                     if (mbPredictOn != !!cmdDataSetPM->bPredictEnabled) {
@@ -1135,41 +1128,41 @@ namespace textinput {
                     CandidateBoxCaller::resetCandidate();
                     return;
                 }
-                case INPUT_COMMAND_GET_PREDICT_MODE: {
+                case CMD_GET_PREDICT_MODE: {
                     CommandReceiver::ChangePredictMode* cmdDataGetPM = (CommandReceiver::ChangePredictMode*)data;
                     cmdDataGetPM->ePredictMode = mePredictMode;
                     cmdDataGetPM->bPredictEnabled = mbPredictOn;
                     return;
                 }
-                case INPUT_COMMAND_32:
+                case CMD_ZI_HAS_PREDICTED:
                     *(bool*)data = hasZiPredicted_();
                     return;
-                case INPUT_COMMAND_38: {
-                    CommandReceiver::Command38Data* cmdHwkbCtrlcode = (CommandReceiver::Command38Data*)data;
+                case CMD_HWKB_CTRL_CODE: {
+                    CommandReceiver::HandleHWCtrlCode* cmdHwkbCtrlcode = (CommandReceiver::HandleHWCtrlCode*)data;
                     onHKBCtrlCode(cmdHwkbCtrlcode->ctrlCode, cmdHwkbCtrlcode->flags);
                     return;
                 }
-                case INPUT_COMMAND_41:
+                case CMD_NOTIFY_CHANGE_MODE:
                     notifyChangeMode();
                     return;
-                case INPUT_COMMAND_42:
+                case CMD_HW_ARROW_L:
                     onPressLeftHWKB();
                     return;
-                case INPUT_COMMAND_43:
+                case CMD_HW_ARROW_R:
                     onPressRightHWKB();
                     return;
-                case INPUT_COMMAND_44:
+                case CMD_HW_ARROW_U:
                     onPressUp();
                     return;
-                case INPUT_COMMAND_45:
+                case CMD_HW_ARROW_D:
                     onPressDownHWKB();
                     return;
-                case INPUT_COMMAND_39:
+                case CMD_CLEAR_DEADKEY:
                     mDKStream.clearQueue();
                     return;
-                case INPUT_COMMAND_47:
+                case CMD_AFTER_SCROLL:
                     return;
-                case INPUT_COMMAND_36: {
+                case CMD_SET_STR_LENGTH: {
                     u32 newLen = *(u32*)data;
                     if (mpString->getLength() > newLen) {
                         mpString->getLength();
@@ -1177,7 +1170,7 @@ namespace textinput {
                     mpString->setLength(newLen);
                     return;
                 }
-                case INPUT_COMMAND_46: {
+                case CMD_HW_SHIFT_TAPPED: {
                     if (meLanguage == CN && !mpManager->getPCKeyboard()->isOnlyQwerty() && mpManager->getPCKeyboard()->isLangKeyActive()) {
                         if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_DIRECT) {
                             mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_HANGUL);
@@ -1211,7 +1204,7 @@ namespace textinput {
                 }
 
                 bool local_98[1] = {};
-                CommandReceiver::onCommand((INPUT_COMMAND)35, local_98);
+                CommandReceiver::onCommand(CMD_GET_CANDIDATES_INVALID, local_98);
                 CandidateBoxCaller::resetCandidate();
                 if (local_98[0] == '\0') {
                     s32 numPredicted = mpUnfixString->getCurrentNumPredicted();
@@ -1223,7 +1216,6 @@ namespace textinput {
                 }
             } else {
                 CandidateBoxCaller::resetCandidate();
-                // wchar_t auStack_90[0x40];
                 s32 numPredicted = mpZiString->getCurrentNumPredicted();
                 for (int i = 0; i < numPredicted; i++) {
                     mpZiString->getPredicted(i, auStack_90);
@@ -1970,7 +1962,7 @@ namespace textinput {
             } else if (mePredictMode == PM_Atok) {
                 if (mpUnfixString->isCandidateSelected() != 0) {
                     s32 candidate = mpUnfixString->getSelectedCandidate();
-                    onCommand((INPUT_COMMAND)0x15, &candidate);
+                    onCommand(CMD_COMMIT_PREDICTED, &candidate);
                 } else {
                     mpUnfixString->confirm(NULL);
 
@@ -2006,10 +1998,10 @@ namespace textinput {
         void Base::inputInputting_(wchar_t ch) {
             tistring::Decolated* currString = getCurrentString(false);
             if (ch == L'゛' || ch == L'゜') {  // Voiced & semi-voiced sound marks
-                onCommand(INPUT_COMMAND_27, NULL);
+                onCommand(CMD_KANA_CYCLE_TYPES, NULL);
             } else if (mbPredictOn && mePredictMode == PM_Atok) {
                 if (mpUnfixString->isCandidateSelected()) {
-                    onCommand(INPUT_COMMAND_6, NULL);
+                    onCommand(CMD_CONFIRM_INPUT, NULL);
                 }
                 mpUnfixString->setInputting(ch);
             } else if (mbPredictOn && getPredictMode() == PM_Cn && !mpManager->getCandidateBox()->isInvalid()) {
@@ -2032,7 +2024,7 @@ namespace textinput {
             meScrollFlag = SF_ScrollOn;
         }
 
-        void Base::confirmInputting_(wchar_t ch, bool param_3, u16 letterMode, bool param_5, void* heldKey) {
+        void Base::confirmInputting_(wchar_t ch, bool direct, u16 letterMode, bool param_5, void* heldKey) {
             tistring::Decolated* currString = getCurrentString(true);
             if (ch == L'\0')
                 return;
@@ -2057,7 +2049,7 @@ namespace textinput {
                 }
             }
 
-            if (param_3) {
+            if (direct) {
                 mpString->getCursorPos();
                 mpString->inputChar(ch);
                 mpString->getCursorPos();
@@ -2072,7 +2064,7 @@ namespace textinput {
                         mpZiString->setCellPhoneHoldingkey(heldKey);
                     }
                     if (mpZiString->getInputStringLength() >= 0x20) {
-                        onCommand(INPUT_COMMAND_6, NULL);
+                        onCommand(CMD_CONFIRM_INPUT, NULL);
                         mpZiString->changeLetterMode((tistring::WithZi::LetterMode)letterMode);
 
                         mpZiString->inputChar(ch);
@@ -2208,7 +2200,7 @@ namespace textinput {
         }
 
         void Base::onClose() {
-            onCommand(INPUT_COMMAND_6, NULL);
+            onCommand(CMD_CONFIRM_INPUT, NULL);
 
 #ifdef VERSION_43J
             if (meDestination == DST_JP && !mpUnfixString->isFix()) {
@@ -2328,8 +2320,8 @@ namespace textinput {
                     break;
 
                 case HVKCODE_ENTER:
-                    onCommand(INPUT_COMMAND_7, NULL);
-                    onCommand(INPUT_COMMAND_39, NULL);
+                    onCommand(CMD_ENTER, NULL);
+                    onCommand(CMD_CLEAR_DEADKEY, NULL);
                     break;
 
                 case HVKCODE_SPACE_SPECIAL:
@@ -2337,16 +2329,16 @@ namespace textinput {
                     break;
 
                 case HVKCODE_ARROW_U:
-                    onCommand(INPUT_COMMAND_44, NULL);
+                    onCommand(CMD_HW_ARROW_U, NULL);
                     break;
                 case HVKCODE_ARROW_D:
-                    onCommand(INPUT_COMMAND_45, NULL);
+                    onCommand(CMD_HW_ARROW_D, NULL);
                     break;
                 case HVKCODE_ARROW_L:
-                    onCommand(INPUT_COMMAND_42, NULL);
+                    onCommand(CMD_HW_ARROW_L, NULL);
                     break;
                 case HVKCODE_ARROW_R:
-                    onCommand(INPUT_COMMAND_43, NULL);
+                    onCommand(CMD_HW_ARROW_R, NULL);
                     break;
 
                 case HVKCODE_INTL_2:
@@ -2432,7 +2424,7 @@ namespace textinput {
                         updateCandidateState_();
                         moveCandidateToIdx(0);
                         mpManager->getCandidateBox()->getTextArea()->ScrollToSelectedText();
-                        onCommand(INPUT_COMMAND_47, NULL);
+                        onCommand(CMD_AFTER_SCROLL, NULL);
                     }
                 }
             } else if (currString == mpString) {
@@ -2453,7 +2445,7 @@ namespace textinput {
                 updateCandidateState_();
                 if (mpUnfixString->getCandidate() != L' ') {
                     moveCursorUp();
-                    onCommand(INPUT_COMMAND_47, NULL);
+                    onCommand(CMD_AFTER_SCROLL, NULL);
                 }
             }
         }
@@ -2482,7 +2474,7 @@ namespace textinput {
                         updateCandidateState_();
                         moveCandidateToIdx(0);
                         mpManager->getCandidateBox()->getTextArea()->ScrollToSelectedText();
-                        onCommand(INPUT_COMMAND_47, NULL);
+                        onCommand(CMD_AFTER_SCROLL, NULL);
                     }
                 }
             } else if (currString == mpString) {
@@ -2503,7 +2495,7 @@ namespace textinput {
                 updateCandidateState_();
                 if (mpUnfixString->getCandidate() != L' ') {
                     moveCursorDown();
-                    onCommand(INPUT_COMMAND_47, NULL);
+                    onCommand(CMD_AFTER_SCROLL, NULL);
                 }
             }
         }
@@ -2573,8 +2565,8 @@ namespace textinput {
                     return;
             }
             if (currString->moveCursorRight() && mbRightWithSpace) {
-                Command0Data cmdData = {L' ', 0, 0, 0};
-                onCommand(INPUT_COMMAND_0, &cmdData);
+                InputChar cmdData = {L' ', InputChar::FLAG_NONE, false, false};
+                onCommand(CMD_INPUT_CHAR, &cmdData);
                 onSE(sound::SE_CHAR_CURSOR);
             }
 
@@ -2614,7 +2606,7 @@ namespace textinput {
 
                 if (mpUnfixString->getCandidate() != L' ') {
                     moveCursorDown();
-                    onCommand(INPUT_COMMAND_47, NULL);
+                    onCommand(CMD_AFTER_SCROLL, NULL);
                 }
                 return;
             }
@@ -2642,7 +2634,7 @@ namespace textinput {
                     updateCandidateState_();
                     moveCandidateToIdx(0);
                     mpManager->getCandidateBox()->getTextArea()->ScrollToSelectedText();
-                    onCommand(INPUT_COMMAND_47, NULL);
+                    onCommand(CMD_AFTER_SCROLL, NULL);
                 }
                 return;
             }
@@ -3036,7 +3028,7 @@ namespace textinput {
 
                         moveCandidateToIdx(0);
                         mpManager->getCandidateBox()->getTextArea()->ScrollToSelectedText();
-                        onCommand(INPUT_COMMAND_47, NULL);
+                        onCommand(CMD_AFTER_SCROLL, NULL);
                     }
                     return;
                 }
@@ -3306,31 +3298,31 @@ namespace textinput {
         void LayoutByNW4R::updateInputCommon(int chan, u32 trig, u32 hold, u32 release, void* data) {
             updateRepeatInput(trig, hold);
             if ((unk_0x304 & 0x1000) != 0) {
-                onCommand(INPUT_COMMAND_1, NULL);
+                onCommand(CMD_BACKSPACE, NULL);
             }
         }
 
         bool LayoutByNW4R::updateInput(int chan, f32 x, f32 y, u32 trig, u32 hold, u32 release, void* data) {
             u32 oldFlags = unk_0x304;
-            if (oldFlags & 1) {
-                onCommand(INPUT_COMMAND_8, NULL);
+            if (oldFlags & WPAD_BUTTON_LEFT) {
+                onCommand(CMD_DPAD_L, NULL);
             }
-            if (oldFlags & 2) {
-                onCommand(INPUT_COMMAND_9, NULL);
+            if (oldFlags & WPAD_BUTTON_RIGHT) {
+                onCommand(CMD_DPAD_R, NULL);
             }
-            if (oldFlags & 8) {
-                onCommand(INPUT_COMMAND_10, NULL);
+            if (oldFlags & WPAD_BUTTON_UP) {
+                onCommand(CMD_DPAD_U, NULL);
             }
-            if (oldFlags & 4) {
-                onCommand(INPUT_COMMAND_11, NULL);
+            if (oldFlags & WPAD_BUTTON_DOWN) {
+                onCommand(CMD_DPAD_D, NULL);
             }
 
             bool ret = Layout::updateInput(chan, x, y, trig, hold, release, data);
 
-            if ((release & 0x800) != 0 && mpString->isOnSustain()) {
-                onCommand(INPUT_COMMAND_13, NULL);
+            if ((release & WPAD_BUTTON_A) && mpString->isOnSustain()) {
+                onCommand(CMD_AFTER_TB_A_BTN_RELEASE, NULL);
             }
-            if (!ret && (hold & 0x800) != 0 && mpString->isOnSustain()) {
+            if (!ret && (hold & WPAD_BUTTON_A) && mpString->isOnSustain()) {
                 nw4r::math::VEC2 pos(x, y);
 
                 if (-y < (mRect.top - mRect.bottom) / 2 + getGlobalLeftTopPos().y) {
@@ -3338,7 +3330,7 @@ namespace textinput {
                 } else {
                     pos.y = (mRect.top - mRect.bottom) + getGlobalLeftTopPos().y + 1.0f;
                 }
-                onCommand(INPUT_COMMAND_POINT_HOLD, &pos);
+                onCommand(CMD_TEXTBOX_A_BTN_HOLD, &pos);
             }
             return ret;
         }
@@ -3349,45 +3341,45 @@ namespace textinput {
 
         void LayoutByNW4R::updateRepeatInput(u32 trig, u32 hold) {
             unk_0x304 = trig;
-            if (hold & 1) {
+            if (hold & WPAD_BUTTON_LEFT) {
                 if (--mRepeatTimerC == 0) {
-                    unk_0x304 |= 1;
+                    unk_0x304 |= WPAD_BUTTON_LEFT;
                     mRepeatTimerC = 9;
                 }
             } else {
                 mRepeatTimerC = 30;
             }
 
-            if (hold & 2) {
+            if (hold & WPAD_BUTTON_RIGHT) {
                 if (--mRepeatTimerD == 0) {
-                    unk_0x304 |= 2;
+                    unk_0x304 |= WPAD_BUTTON_RIGHT;
                     mRepeatTimerD = 9;
                 }
             } else {
                 mRepeatTimerD = 30;
             }
 
-            if (hold & 8) {
+            if (hold & WPAD_BUTTON_UP) {
                 if (--mRepeatTimerA == 0) {
-                    unk_0x304 |= 8;
+                    unk_0x304 |= WPAD_BUTTON_UP;
                     mRepeatTimerA = 9;
                 }
             } else {
                 mRepeatTimerA = 30;
             }
 
-            if (hold & 4) {
+            if (hold & WPAD_BUTTON_DOWN) {
                 if (--mRepeatTimerB == 0) {
-                    unk_0x304 |= 4;
+                    unk_0x304 |= WPAD_BUTTON_DOWN;
                     mRepeatTimerB = 9;
                 }
             } else {
                 mRepeatTimerB = 30;
             }
 
-            if (hold & 0x1000) {
+            if (hold & WPAD_BUTTON_MINUS) {
                 if (--mRepeatTimerE == 0) {
-                    unk_0x304 |= 0x1000;
+                    unk_0x304 |= WPAD_BUTTON_MINUS;
                     mRepeatTimerE = 9;
                 }
             } else {
@@ -3404,7 +3396,7 @@ namespace textinput {
             mpEventObserver->onCommand(command, data);
             Base::onCommand(command, data);
 
-            if (command == INPUT_COMMAND_GET_PREDICT_MODE)
+            if (command == CMD_GET_PREDICT_MODE)
                 return;
 
             u32 maxStringLen = muLimitStringLength;
@@ -3426,13 +3418,13 @@ namespace textinput {
                 mpString->getCursorPos(&start, &end);
                 if (start > maxStringLen || end > maxStringLen) {
                     onSE(sound::SE_CHAR_DELETE_ERROR);
-                    Base::onCommand(INPUT_COMMAND_36, &maxStringLen);
+                    Base::onCommand(CMD_SET_STR_LENGTH, &maxStringLen);
                 }
             }
 
             u32 maxLen;
             switch (command) {
-                case INPUT_COMMAND_34:
+                case CMD_SET_CANDIDATES_INVALID:
                 default:
                     maxLen = maxStringLen;
                     if (maxLen < mpString->getLength()) {
@@ -3441,14 +3433,14 @@ namespace textinput {
                         }
                         mpString->setLength(maxLen);
                         mpEventObserver->onOutOfLength();
-                        if (command == INPUT_COMMAND_6 || command == INPUT_COMMAND_5 || command == INPUT_COMMAND_0 || command == INPUT_COMMAND_38 ||
-                            command == INPUT_COMMAND_21 || command == INPUT_COMMAND_7) {
+                        if (command == CMD_CONFIRM_INPUT || command == CMD_CONFIRM_INPUTTING || command == CMD_INPUT_CHAR ||
+                            command == CMD_HWKB_CTRL_CODE || command == CMD_COMMIT_PREDICTED || command == CMD_ENTER) {
                             onSE(sound::SE_CHAR_DELETE_ERROR);
                         }
                     }
-                case INPUT_COMMAND_32:
-                case INPUT_COMMAND_33:
-                case INPUT_COMMAND_35:
+                case CMD_ZI_HAS_PREDICTED:
+                case CMD_SETUP_SENTENCE_CASE:
+                case CMD_GET_CANDIDATES_INVALID:
                     maxLen = isOverRowLimit(muLimitRowNum, mpString->getWCString());
                     u32 local_28 = maxLen;
                     if (maxLen != 0) {
@@ -3458,7 +3450,7 @@ namespace textinput {
                         mpString->setLength(maxLen);
                         mpEventObserver->onOutOfLength();
                         onSE(sound::SE_CHAR_DELETE_ERROR);
-                        Base::onCommand(INPUT_COMMAND_36, &local_28);
+                        Base::onCommand(CMD_SET_STR_LENGTH, &local_28);
                         if (meLanguage == KR && !mpString->isKanaFix()) {
                             local_28 = isOverRowLimit(muLimitRowNum, mpString->getWCString());
                             if (local_28 != 0) {
@@ -3594,41 +3586,41 @@ namespace textinput {
             if (__s1[0] == 'B') {
                 util::replaceChar(anmPaneName, ARRAY_LENGTH(anmPaneName), __s1, 0, 'P');
 
-                if (event == 4 && (input->field_0x0C & 0x800) != 0 && !mpLyt->isInScroll()) {
+                if (event == ON_TRIG && (input->trig & WPAD_BUTTON_A) && !mpLyt->isInScroll()) {
                     if (mpLyt->isAbleToUp() && util::strcmp("P_txtScrll_UP", anmPaneName)) {
                         CommandReceiver::Scroll cmdData = {};
                         cmdData.y = mpLyt->getLineHeight();
-                        mpLyt->onCommand(CommandReceiver::INPUT_COMMAND_24, &cmdData);
+                        mpLyt->onCommand(CommandReceiver::CMD_DO_SCROLL, &cmdData);
 
                         mpLyt->searchAnmPane(anmPaneName)->onAnmEvent(AnmPane::PE_0);
                     } else if (mpLyt->isAbleToDown() && util::strcmp("P_txtScrll_DOWN", anmPaneName)) {
                         CommandReceiver::Scroll cmdData = {};
                         cmdData.y = -mpLyt->getLineHeight();
-                        mpLyt->onCommand(CommandReceiver::INPUT_COMMAND_24, &cmdData);
+                        mpLyt->onCommand(CommandReceiver::CMD_DO_SCROLL, &cmdData);
 
                         mpLyt->searchAnmPane(anmPaneName)->onAnmEvent(AnmPane::PE_0);
                     }
                 }
 
-                if (event == 2 && (input->field_0x10 & 0x800) != 0 && (input->field_0x0C & 0x800) == 0) {
+                if (event == ON_MOVE && (input->hold & WPAD_BUTTON_A) && !(input->trig & WPAD_BUTTON_A)) {
                     if (mpLyt->isAbleToUp() && util::strcmp("P_txtScrll_UP", anmPaneName)) {
-                        if (paneComponent->isDragging(input->field_0x00)) {
-                            u32 flightDuration = mpLyt->getFlightDuration(input->field_0x00, __s1);
+                        if (paneComponent->isDragging(input->chan)) {
+                            u32 flightDuration = mpLyt->getFlightDuration(input->chan, __s1);
                             if (flightDuration >= 60 && flightDuration % 20 == 0) {
                                 CommandReceiver::Scroll cmdData = {};
                                 cmdData.y = mpLyt->getLineHeight();
-                                mpLyt->onCommand(CommandReceiver::INPUT_COMMAND_24, &cmdData);
+                                mpLyt->onCommand(CommandReceiver::CMD_DO_SCROLL, &cmdData);
 
                                 mpLyt->searchAnmPane(anmPaneName)->onAnmEvent(AnmPane::PE_0);
                             }
                         }
                     } else if (mpLyt->isAbleToDown() && util::strcmp("P_txtScrll_DOWN", anmPaneName)) {
-                        if (paneComponent->isDragging(input->field_0x00)) {
-                            u32 flightDuration = mpLyt->getFlightDuration(input->field_0x00, __s1);
+                        if (paneComponent->isDragging(input->chan)) {
+                            u32 flightDuration = mpLyt->getFlightDuration(input->chan, __s1);
                             if (flightDuration >= 60 && flightDuration % 20 == 0) {
                                 CommandReceiver::Scroll cmdData = {};
                                 cmdData.y = -mpLyt->getLineHeight();
-                                mpLyt->onCommand(CommandReceiver::INPUT_COMMAND_24, &cmdData);
+                                mpLyt->onCommand(CommandReceiver::CMD_DO_SCROLL, &cmdData);
 
                                 mpLyt->searchAnmPane(anmPaneName)->onAnmEvent(AnmPane::PE_0);
                             }
@@ -3639,11 +3631,11 @@ namespace textinput {
                 AnmPane* anmPane = (AnmPane*)mpLyt->searchAnmPane(anmPaneName);
                 if (anmPane != NULL) {
                     switch (event) {
-                        case 1:
+                        case ON_LEFT:
                             anmPane->onAnmEvent(AnmPane::PE_2);
                             break;
 
-                        case 0:
+                        case ON_POINT:
                             if (anmPane->getState() == ANIMID_OFF)
                                 break;
                             mpEventObserver->onSE(sound::SE_SELECT);
@@ -3655,14 +3647,14 @@ namespace textinput {
                 AnmPane* anmPane = (AnmPane*)mpLyt->searchAnmPane(__s1);
                 if (anmPane != NULL) {
                     switch (event) {
-                        case 0:
+                        case ON_POINT:
                             if (anmPane->getState() == ANIMID_OFF)
                                 break;
                             mpEventObserver->onSE(sound::SE_SELECT);
                             anmPane->onAnmEvent(AnmPane::PE_1);
                             break;
 
-                        case 1:
+                        case ON_LEFT:
                             if (anmPane->getState() == ANIMID_OFF)
                                 break;
                             mpEventObserver->onSE(sound::SE_SELECT);
@@ -3672,14 +3664,14 @@ namespace textinput {
                 }
             } else {
                 if (util::strcmp(__s1, mpLyt->getPaneNameB_())) {
-                    if (event == 4 && (input->field_0x0C & 0x800) != 0) {
-                        mpLyt->onCommand(CommandReceiver::INPUT_COMMAND_POINT_TRIG, &inputPos);
+                    if (event == ON_TRIG && (input->trig & WPAD_BUTTON_A)) {
+                        mpLyt->onCommand(CommandReceiver::CMD_TEXTBOX_A_BTN_TRIG, &inputPos);
                     }
-                    if (event == 5 && (input->release & 0x800) != 0) {
-                        mpLyt->onCommand(CommandReceiver::INPUT_COMMAND_POINT_RELEASE, &inputPos);
+                    if (event == ON_RELEASE && (input->release & WPAD_BUTTON_A)) {
+                        mpLyt->onCommand(CommandReceiver::CMD_TEXTBOX_A_BTN_RELEASE, &inputPos);
                     }
-                    if (event == 2 && (input->field_0x10 & 0x800) != 0) {
-                        mpLyt->onCommand(CommandReceiver::INPUT_COMMAND_POINT_HOLD, &inputPos);
+                    if (event == ON_MOVE && (input->hold & WPAD_BUTTON_A)) {
+                        mpLyt->onCommand(CommandReceiver::CMD_TEXTBOX_A_BTN_HOLD, &inputPos);
                     }
                 }
             }
