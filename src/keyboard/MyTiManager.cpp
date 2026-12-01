@@ -900,8 +900,8 @@ namespace textinput {
                 if (!candidateBoxRes) {
                     inputFormRes = InputForm()->updateInput(chan, x, y, trig, hold, release, &inputData);
                 } else {
-                    // TODO: Figure out an infinity that isn't INFINITY
-                    InputForm()->updateInput(chan, 1e38f * 1e38f, 1e38f * 1e38f, trig, hold, release, &inputData);
+                    // NOTE: Probably some macro somewhere? This is INFINITY.
+                    InputForm()->updateInput(chan, 1.0f / 0.0f, 1.0f / 0.0f, trig, hold, release, &inputData);
                 }
 
                 result = toolbarRes | candidateBoxRes | inputFormRes | keyboardRes;

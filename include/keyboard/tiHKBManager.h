@@ -9,6 +9,19 @@
 
 namespace textinput {
     namespace input {
+        struct KBDListener {
+        public:
+            KBDListener() : mpNextListener(NULL), mbDontListen(FALSE) {}
+
+            virtual ~KBDListener() {}                     // 0x08
+            virtual void OnAttach(KBDDevEvent* event);    // 0x0C
+            virtual void OnDetach(KBDDevEvent* event);    // 0x10
+            virtual void OnKeyEvent(KBDKeyEvent* event);  // 0x14
+
+            BOOL mbDontListen;            // 0x4
+            KBDListener* mpNextListener;  // 0x8
+        };
+
         class HKBManager {
         public:
             static HKBManager& getInstance() { return sInstance; }
@@ -52,8 +65,6 @@ namespace textinput {
                 KeySet(const HKBManager* manager, u8 keyPhase)
                     : mKeyPhase(keyPhase), mBufIdx(-1), mDevIdx(0), mResolvedVCode(0), mpManager(manager) {}
                 friend class HKBManager;
-
-                bool IsValid_() const;
 
             private:
                 const HKBManager* mpManager;     // 0x0
@@ -105,18 +116,13 @@ namespace textinput {
                 void UpdateModState_();
             };
 
-            struct KBDListenerOwn {
-            public:
-                KBDListenerOwn() : mpNextListener(NULL), mbDontListen(FALSE), mpManager(NULL) {}
+            struct KBDListenerOwn : KBDListener {
+                KBDListenerOwn(HKBManager* manager) : KBDListener(), mpManager(manager) {}
+                virtual void OnAttach(KBDDevEvent* event) override;    // 0x0C
+                virtual void OnDetach(KBDDevEvent* event) override;    // 0x10
+                virtual void OnKeyEvent(KBDKeyEvent* event) override;  // 0x14
 
-                virtual ~KBDListenerOwn();                    // 0x08
-                virtual void OnAttach(KBDDevEvent* event);    // 0x0C
-                virtual void OnDetach(KBDDevEvent* event);    // 0x10
-                virtual void OnKeyEvent(KBDKeyEvent* event);  // 0x14
-
-                BOOL mbDontListen;               // 0x4
-                KBDListenerOwn* mpNextListener;  // 0x8
-                HKBManager* mpManager;           // 0xC
+                HKBManager* mpManager;  // 0xC
             };
 
             wchar_t FilterAllowList_(wchar_t key) const;

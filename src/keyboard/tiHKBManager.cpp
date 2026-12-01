@@ -5,6 +5,8 @@
 
 #include <revolution/os/OSInterrupt.h>
 
+#include <new>
+
 namespace textinput {
     namespace input {
         HKBManager HKBManager::sInstance;
@@ -72,7 +74,7 @@ namespace textinput {
         }
 
         void HKBManager::AttachCB(KBDDevEvent* event) {
-            KBDListenerOwn* currListener = &getInstance().mListener;
+            KBDListener* currListener = &getInstance().mListener;
             while (currListener != NULL) {
                 currListener->OnAttach(event);
                 currListener = currListener->mpNextListener;
@@ -81,7 +83,7 @@ namespace textinput {
             }
         }
         void HKBManager::DetachCB(KBDDevEvent* event) {
-            KBDListenerOwn* currListener = &getInstance().mListener;
+            KBDListener* currListener = &getInstance().mListener;
             while (currListener != NULL) {
                 currListener->OnDetach(event);
                 currListener = currListener->mpNextListener;
@@ -90,7 +92,7 @@ namespace textinput {
             }
         }
         void HKBManager::KeyEventCB(KBDKeyEvent* event) {
-            KBDListenerOwn* currListener = &getInstance().mListener;
+            KBDListener* currListener = &getInstance().mListener;
             while (currListener != NULL) {
                 currListener->OnKeyEvent(event);
                 currListener = currListener->mpNextListener;
@@ -112,8 +114,8 @@ namespace textinput {
             mbLedsUnset = false;
         }
 
-        HKBManager::HKBManager() : mbInitialized(false), mModifierState(0), mUnsyncedLEDBits(0), mpCharsWhitelist(NULL), mCharsWhitelistLen(0) {
-            mListener.mpManager = this;
+        HKBManager::HKBManager()
+            : mbInitialized(false), mModifierState(0), mUnsyncedLEDBits(0), mpCharsWhitelist(NULL), mCharsWhitelistLen(0), mListener(this) {
             for (u8 i = 0; i < 2; i++) {
                 mStateAttachedFlags[i] = false;
                 mKeyStates[i].Clear();
@@ -121,8 +123,6 @@ namespace textinput {
                 mKeyStates[i].mCountry = KBD_CC_JAPAN;
                 mKeyStates[i].mModifierState = 0;
             }
-        }
-        HKBManager::KBDListenerOwn::~KBDListenerOwn() {
         }
 
         void HKBManager::Initialize() {
@@ -186,20 +186,6 @@ namespace textinput {
         }
 
         u32 HKBManager::GetModifierState() const {
-            // // fakematched i think, probably an inline on KeyState_
-            // u32 modStateForceMask0, modState0;
-            // modState0 = mKeyStates[0].mModifierState;
-            // modStateForceMask0 = mKeyStates[0].mModifierStateForceMask;
-            // modState0 &= ~modStateForceMask0;
-            // modState0 |= mKeyStates[0].mForceModifierState & modStateForceMask0;
-
-            // u32 modStateForceMask1, modState1;
-            // modState1 = mKeyStates[1].mModifierState;
-            // modStateForceMask1 = mKeyStates[1].mModifierStateForceMask;
-            // modState1 &= ~modStateForceMask1;
-            // modState1 |= mKeyStates[1].mForceModifierState & modStateForceMask1;
-            // return modState0 | modState1;
-
             u32 modState0 = mKeyStates[0].GetModifierState();
             u32 modState1 = mKeyStates[1].GetModifierState();
 
@@ -463,6 +449,30 @@ namespace textinput {
             return mResolvedVCode;
         }
 
+        bool HKBManager::KeySet::IsValid() const {
+            if (mpManager == NULL) {
+                return false;
+            }
+            if (!(0 <= mBufIdx && mBufIdx < 8)) {
+                return false;
+            }
+            if (mDevIdx >= 2) {
+                return false;
+            }
+            switch (mKeyPhase) {
+                case KEY_PHASE_ACTIVE:
+                    return (1 << mBufIdx & mpManager->mKeyStates[mDevIdx].mActiveMask) != 0;
+                case KEY_PHASE_TRIGGERED:
+                    return (1 << mBufIdx & mpManager->mKeyStates[mDevIdx].mTriggeredMask) != 0;
+                case KEY_PHASE_RELEASED:
+                    return (1 << mBufIdx & mpManager->mKeyStates[mDevIdx].mReleasedMask) != 0;
+                case KEY_PHASE_REPEATED:
+                    return (1 << mBufIdx & mpManager->mKeyStates[mDevIdx].mRepeatedMask) != 0;
+                default:
+                    return false;
+            }
+        }
+
         HKBManager::KeySet HKBManager::KeySet::GetNext() const {
             KeySet out(mpManager, mKeyPhase);
 
@@ -499,37 +509,5 @@ namespace textinput {
             }
             return out;
         }
-
-        bool HKBManager::KeySet::IsValid() const {
-            return IsValid_();
-        }
-
-        // Not sure if this is right.
-        inline bool HKBManager::KeySet::IsValid_() const {
-            if (mpManager == NULL) {
-                return false;
-            }
-            if (!(0 <= mBufIdx && mBufIdx < 8)) {
-                return false;
-            }
-            if (mDevIdx >= 2) {
-                return false;
-            }
-            switch (mKeyPhase) {
-                case KEY_PHASE_ACTIVE:
-                    return (1 << mBufIdx & mpManager->mKeyStates[mDevIdx].mActiveMask) != 0;
-                case KEY_PHASE_TRIGGERED:
-                    return (1 << mBufIdx & mpManager->mKeyStates[mDevIdx].mTriggeredMask) != 0;
-                case KEY_PHASE_RELEASED:
-                    return (1 << mBufIdx & mpManager->mKeyStates[mDevIdx].mReleasedMask) != 0;
-                case KEY_PHASE_REPEATED:
-                    return (1 << mBufIdx & mpManager->mKeyStates[mDevIdx].mRepeatedMask) != 0;
-                default:
-                    return false;
-            }
-        }
-
-        // HKBManager::~HKBManager() {
-        // }
     }  // namespace input
 }  // namespace textinput

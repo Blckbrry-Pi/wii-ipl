@@ -99,26 +99,20 @@ namespace textinput {
                     wchar_t getWCCode(char* paneName);
                     wchar_t getWCCode(u32 idk);
 
-                    void andABCFlag(u32 value) { setABCFlag(mABCFlags & value); }
-                    void enableABCFlag(u32 newlyEnabled) { setABCFlag(getABCKanaFlags2() | newlyEnabled); }
-                    void disableABCFlag(u32 newlyDisabled) { setABCFlag(getABCKanaFlags2() & ~newlyDisabled); }
+                    void updateABCFlags(u32 flags, u32 mask) {
+                        u32 newFlags = getABCKanaFlags2();
+                        newFlags = (newFlags & ~mask) | flags;
+                        setABCFlag(newFlags);
+                    }
                     void setABCFlag(u32 newFlags);
-                    // u32 getABCMode() {}
+                    void andABCFlag(u32 value) { setABCFlag(mABCFlags & value); }
 
                     bool hasKanaBitsSet() { return (mAIUFlags & ~0xF) != 0; }
                     void resetKanaBits() { mAIUFlags = (mAIUFlags & 0xF) | (0 & ~0xF); }
-                    // InputMode getAiuInputMode() { return (InputMode)nw4r::lyt::detail::GetBits(mAiuInputMode, 0, 4); }
 
                     // ABC flags
                     u32 getABCKanaFlags() { return mABCFlags & KANAFLAGS_MASK; }
                     u32 getABCKanaFlags2() const { return mABCFlags & KANAFLAGS_MASK; }
-                    // void setABCKanaFlags(u32 newFlags) {
-                    //     u32 oldFlags = getABCKanaFlags();
-                    //     if (oldFlags != newFlags) {
-                    //         mABCFlags = (mABCFlags & ~KANAFLAGS_MASK) | (newFlags & KANAFLAGS_MASK);
-                    //         refresh_();
-                    //     }
-                    // }
                     bool isABCCaps() const { return mABCFlags & MODFLAG_CAPS; }
                     bool isABCShift() const { return mABCFlags & MODFLAG_SHIFT; }
                     void setABCCaps(bool flagState) { mABCFlags = (mABCFlags & ~MODFLAG_CAPS) | (flagState ? MODFLAG_CAPS : 0); }
@@ -134,9 +128,14 @@ namespace textinput {
                             refresh_();
                         }
                     }
+                    InternalABCInputMode getABCInputModeInternal2() { return (InternalABCInputMode)((mABCFlags & IM_MASK) >> IM_SHIFT); }
                     InternalABCInputMode getABCInputModeInternal() const { return (InternalABCInputMode)((mABCFlags & IM_MASK) >> IM_SHIFT); }
                     bool abcInputModeInternalIs(InternalABCInputMode mode) {
                         u32 currMode = getABCInputModeInternal();
+                        return mode == currMode;
+                    }
+                    bool abcInputModeInternalIs2(InternalABCInputMode mode) {
+                        u32 currMode = getABCInputModeInternal2();
                         return mode == currMode;
                     }
                     InputMode getABCInputMode() const {
@@ -467,6 +466,8 @@ namespace textinput {
 
             protected:
                 void createAnmPane_(MEMAllocator* allocator);
+
+                void layoutGatherToggleCaps_();
 
                 EventHandler* mpEventHandler;                        // 0x0F0
                 predictlang::LayoutByNW4R* mpPredictLanguageDialog;  // 0x0F4

@@ -739,24 +739,6 @@ namespace textinput {
             }
 
             void LayoutByNW4R::onActive() {
-                // Command18Data local_10 = {};
-                // CommandReceiver::ChangeKanaModeData inputMode1;
-                // CommandReceiver::ChangeKanaModeData inputMode0;
-
-                // sendCommand(18, &local_10);
-                // if (mInputMode == INPUT_MODE_UNK_0) {
-                //     inputMode0 = (CommandReceiver::ChangeKanaModeData){true};
-                //     sendCommand(19, &inputMode0);
-                // }
-                // if (mInputMode == INPUT_MODE_ABC_LOWER) {
-                //     inputMode1 = (CommandReceiver::ChangeKanaModeData){false};
-                //     sendCommand(19, &inputMode1);
-                // }
-                // if (mInputMode == INPUT_MODE_UNK_0) {
-                //     sendCommand(CommandReceiver::INPUT_COMMAND_6, NULL);
-                //     changeInputMode(mInputMode);
-                // }
-                // updateFixMode();
                 Base::onActive();
                 Layout::init();
             }

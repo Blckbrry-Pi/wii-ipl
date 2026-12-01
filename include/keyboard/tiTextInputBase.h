@@ -155,13 +155,13 @@ namespace textinput {
             INPUT_COMMAND_36,                // 36 Set String Length
             INPUT_COMMAND_37,                // 37
             INPUT_COMMAND_38,                // 38 Process HW Keyboard Code
-            INPUT_COMMAND_39,                // 39
+            INPUT_COMMAND_39,                // 39 Dead Key Confirm
             INPUT_COMMAND_40,                // 40
             INPUT_COMMAND_41,                // 41 Notify Mode Changed
-            INPUT_COMMAND_42,                // 42
-            INPUT_COMMAND_43,                // 43
-            INPUT_COMMAND_44,                // 44
-            INPUT_COMMAND_45,                // 45
+            INPUT_COMMAND_42,                // 42 Left Arrow Pressed
+            INPUT_COMMAND_43,                // 43 Right Arrow Pressed
+            INPUT_COMMAND_44,                // 44 Up Arrow Pressed
+            INPUT_COMMAND_45,                // 45 Down Arrow Pressed
             INPUT_COMMAND_46,                // 46 Shift Tapped(?)
             INPUT_COMMAND_47,                // 47
         } INPUT_COMMAND;

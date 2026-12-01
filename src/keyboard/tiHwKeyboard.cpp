@@ -199,13 +199,13 @@ namespace textinput {
                         if (chValid) {
                             modifierState = 0;
                             if (hkbManager.GetModifierState() & KBD_HID_MOD_SHIFT) {
-                                modifierState |= KBD_HID_MOD_CTRL;
+                                modifierState |= 1;
                             }
                             if (hkbManager.GetModifierState() & KBD_HID_MOD_CAPSLOCK) {
-                                modifierState |= KBD_HID_MOD_SHIFT;
+                                modifierState |= 2;
                             }
-                            if (!(modifierState & KBD_HID_MOD_CTRL)) {
-                                mgr()->getPCKeyboard()->getKeyState()->andABCFlag(~0x8F);
+                            if (!(modifierState & 1)) {
+                                mgr()->getPCKeyboard()->getKeyState()->updateABCFlags(0, PCKeyboard::KeyState::MODFLAG_SHIFT);
                             }
 
                             ch = (wchar_t)convertWCCode(ch);
@@ -232,11 +232,11 @@ namespace textinput {
                         // Inlined
                         // if (key < KBD_KEY_KEYBOARD_3_HASH) {
                         //     hwCode = HVK_NONE;
-                        // } else if (key < KBD_KEY_KEYBOARD_LANG9) {
+                        // } else if (key < KBD_KEY_KEYBOARD_3_HASH + ARRAY_LENGTH(sCtrlCodeMap.nonModifier)) {
                         //     hwCode = (HVKCode)sCtrlCodeMap.nonModifier[key - KBD_KEY_KEYBOARD_3_HASH];
                         // } else if (key < KBD_KEY_MODIFIER_BASE) {
                         //     hwCode = HVK_NONE;
-                        // } else if (key < KBD_KEY_MODIFIER_BASE + 0x10) {
+                        // } else if (key < KBD_KEY_MODIFIER_BASE + ARRAY_LENGTH(sCtrlCodeMap.modifier)) {
                         //     hwCode = (HVKCode)sCtrlCodeMap.modifier[key - KBD_KEY_MODIFIER_BASE];
                         // } else {
                         //     hwCode = HVK_NONE;
@@ -285,11 +285,11 @@ namespace textinput {
             HVKCode HWKeyboard::hidCodeToHwKeycode_(u8 key) {
                 if (key < KBD_KEY_KEYBOARD_3_HASH) {
                     return HVK_NONE;
-                } else if (key < KBD_KEY_KEYBOARD_LANG9) {
+                } else if (key < KBD_KEY_KEYBOARD_3_HASH + ARRAY_LENGTH(sCtrlCodeMap.nonModifier)) {
                     return (HVKCode)sCtrlCodeMap.nonModifier[key - KBD_KEY_KEYBOARD_3_HASH];
                 } else if (key < KBD_KEY_MODIFIER_BASE) {
                     return HVK_NONE;
-                } else if (key < KBD_KEY_MODIFIER_BASE + 0x10) {
+                } else if (key < KBD_KEY_MODIFIER_BASE + ARRAY_LENGTH(sCtrlCodeMap.modifier)) {
                     return (HVKCode)sCtrlCodeMap.modifier[key - KBD_KEY_MODIFIER_BASE];
                 } else {
                     return HVK_NONE;

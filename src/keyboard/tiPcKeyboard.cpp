@@ -897,7 +897,7 @@ namespace textinput {
                 if ((meLanguage != JP && meLanguage != KR && meLanguage != CN) || mpKeyboard->mbIsOnlyQwerty) {
                     setABCInputModeInternal(IM_ABC_DIRECT);
                 }
-                if ((meLanguage == CN || meLanguage == KR) && abcInputModeInternalIs(IM_ABC_KATAKANA)) {
+                if ((meLanguage == CN || meLanguage == KR) && abcInputModeInternalIs2(IM_ABC_KATAKANA)) {
                     setABCInputModeInternal(IM_ABC_HIRAGANA);
                 }
                 if (abcInputModeInternalIs(IM_ABC_DIRECT)) {
@@ -1008,7 +1008,7 @@ namespace textinput {
                     idx |= 2;
 
                 wchar_t ch = this->mpLangDepData->pPaneChars[paneCharI].wc[idx];
-                if (!isAIU() && abcInputModeInternalIs(IM_ABC_DIRECT)) {
+                if (!isAIU() && abcInputModeInternalIs2(IM_ABC_DIRECT)) {
                     if (ch == L'、') {
                         ch = L',';
                     } else if (ch == L'。') {
@@ -1338,7 +1338,7 @@ namespace textinput {
                 sendInputWChar(ch, false);
             }
 
-            inline void LayoutByNW4R::onPressedCaps() {
+            void LayoutByNW4R::layoutGatherToggleCaps_() {
                 LayoutGather& lg = LayoutGather::Singleton::getInstance();
                 if (!lg.isHoldingShift()) {
                     if (mKeyState.getABCKanaFlags() != 0) {
@@ -1351,6 +1351,9 @@ namespace textinput {
                     }
                 }
                 lg.changeCapsLock(!lg.isCapsLock());
+            }
+            void LayoutByNW4R::onPressedCaps() {
+                layoutGatherToggleCaps_();
 
                 mKeyState.toggleABCCaps();
                 mKeyState.refresh_();
@@ -1365,20 +1368,17 @@ namespace textinput {
                 mpEventObserver->onSE(sound::SE_KETAI_MODE_SWITCHING);
             }
             void LayoutByNW4R::onPressedShift(bool playSound) {
-                mKeyState.enableABCFlag(KeyState::KANAFLAG_SMALL);
+                mKeyState.updateABCFlags(KeyState::MODFLAG_SHIFT, 0);
 
                 mShiftButton.setActive(true);
                 mShiftButton.getAnmPane()->onAnmEvent(nw4rmanager::AnmPane::PE_10);
-
-                // TODO: Why is there a bctrl here?
 
                 if (playSound) {
                     mpEventObserver->onSE(sound::SE_KETAI_MODE_SWITCHING);
                 }
             }
             void LayoutByNW4R::onReleasedShift() {
-                // Figure out how to get mwcc to NOT optimize the 2 bitwise ops
-                mKeyState.disableABCFlag(KeyState::KANAFLAG_SMALL);
+                mKeyState.updateABCFlags(0, KeyState::MODFLAG_SHIFT);
 
                 if (mShiftButton.isActive()) {
                     mShiftButton.setActive(false);
