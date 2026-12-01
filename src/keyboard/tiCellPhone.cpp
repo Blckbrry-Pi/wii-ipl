@@ -68,15 +68,15 @@ namespace textinput {
                 {"B_CPkey_LF",      VCODE_RETURN},
                 {"B_CPkey_DELETE",  VCODE_DELETE},
                 {"B_othersBT_JP",   VCODE_MORE_CHARS},
-                {"B_ChngTag_00",    CODE_UNK_0x12},
-                {"B_ChngTag_01",    CODE_UNK_0x13},
-                {"B_ChngTag_02",    CODE_UNK_0x0B},
-                {"B_ChngTag_03",    CODE_UNK_0x0D},
+                {"B_ChngTag_00",    VCODE_MODE_HIRAGANA},
+                {"B_ChngTag_01",    VCODE_MODE_KATAKANA},
+                {"B_ChngTag_02",    VCODE_QWERTY_ON},
+                {"B_ChngTag_03",    VCODE_SPECIAL_INPUT},
                 {"B_othersBT_EU",   VCODE_MORE_CHARS},
-                {"B_CPkey_Prdc_JP", CODE_UNK_0x0A},
-                {"B_prdcModeBT_EU", CODE_UNK_0x0A},
-                {"B_smlCptChngeBT", CODE_UNK_0x17},
-                {"B_spaceBT_JP",    CODE_UNK_0x02},
+                {"B_CPkey_Prdc_JP", VCODE_CHANGE_PRDC_LANG},
+                {"B_prdcModeBT_EU", VCODE_CHANGE_PRDC_LANG},
+                {"B_smlCptChngeBT", VCODE_TOGGLE_SHIFT},
+                {"B_spaceBT_JP",    VCODE_SPACE},
             };
             const AnimationFileForControlKey csAninationFileForControlKey[] = {
                 {0, "fs_VK_cellPhone_a_normal.brlan"},
@@ -113,7 +113,7 @@ namespace textinput {
                         return csPaneNameToControlKey[i].code;
                     }
                 }
-                return CODE_UNK_0x1B;
+                return VCODE_MAX;
             }
             const PaneNameToCharCode* getPaneNameToCharCode(const char* paneName, const KeySet* keySet) {
                 const PaneNameToCharCode* puVar10 = keySet->pPaneNameToCharCode;
@@ -162,7 +162,7 @@ namespace textinput {
                 if (param_2 == 4) {
                     boolInA = ((OnKeyData*)param_3)->unk_0x4;
                     code = getVKeyCode(pressedPaneName);
-                    if (code != CODE_UNK_0x1B) {
+                    if (code != VCODE_MAX) {
                         onCtrlKey_(code);
                     } else {
                         if (!isZiActive() || getLanguage() == CN || (getLanguage() == KR && mInputMode != 0) || getInputType() == 1) {
@@ -296,29 +296,29 @@ namespace textinput {
                     case VCODE_DELETE:
                         sendCommand(1, NULL);
                         break;
-                    case CODE_UNK_0x12:
+                    case VCODE_MODE_HIRAGANA:
                         sendCommand(6, NULL);
                         changeInputMode(INPUT_MODE_UNK_0);
                         break;
-                    case CODE_UNK_0x13:
+                    case VCODE_MODE_KATAKANA:
                         sendCommand(6, NULL);
                         changeInputMode(INPUT_MODE_ABC_LOWER);
                         break;
-                    case CODE_UNK_0x0B:
+                    case VCODE_QWERTY_ON:
                         sendCommand(6, NULL);
                         changeInputMode(INPUT_MODE_ABC_UPPER);
                         break;
-                    case CODE_UNK_0x0D:
+                    case VCODE_SPECIAL_INPUT:
                         sendCommand(6, NULL);
                         changeInputMode(INPUT_MODE_NUMERIC);
                         break;
                     case VCODE_MORE_CHARS:
                         goSignInputMode();
                         break;
-                    case CODE_UNK_0x0A:
+                    case VCODE_CHANGE_PRDC_LANG:
                         changePredictLanguage();
                         break;
-                    case CODE_UNK_0x17:
+                    case VCODE_TOGGLE_SHIFT:
                         setAbcMode(!mbIsUpperCase);
                         break;
                 }
@@ -705,18 +705,18 @@ namespace textinput {
                     return;
 
                 VKeyCode code = getVKeyCode(__s2);
-                if (code == CODE_UNK_0x1B)
+                if (code == VCODE_MAX)
                     return;
 
                 switch (code) {
-                    case CODE_UNK_0x0B:
-                    case CODE_UNK_0x0D:
-                    case CODE_UNK_0x12:
-                    case CODE_UNK_0x13:
+                    case VCODE_MODE_HIRAGANA:
+                    case VCODE_MODE_KATAKANA:
+                    case VCODE_QWERTY_ON:
+                    case VCODE_SPECIAL_INPUT:
                         mpEventObserver->onSE(sound::SE_KETAI_MODE_SWITCHING);
                         break;
 
-                    case CODE_UNK_0x17:
+                    case VCODE_TOGGLE_SHIFT:
                         if (!mbIsUpperCase) {
                             mpEventObserver->onSE(sound::SE_CHAR_LOWER);
                         } else {
@@ -724,7 +724,7 @@ namespace textinput {
                         }
                         break;
 
-                    case CODE_UNK_0x02:
+                    case VCODE_SPACE:
                         if (mpMgr->getInputForm()->canConvert()) {
                             sendCommand(0x28, NULL);
                         } else {

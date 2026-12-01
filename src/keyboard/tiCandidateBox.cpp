@@ -286,7 +286,7 @@ namespace textinput {
                 }
             } else if (meLanguage == CN) {
                 if (mpManager->getToolBar()->isQwerty()) {
-                    if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_00) {
+                    if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_DIRECT) {
                         ok = false;
                     }
                 } else {

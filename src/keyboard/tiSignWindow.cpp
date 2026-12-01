@@ -110,7 +110,7 @@ namespace textinput {
                         return csPaneNameToControlKey[i].code;
                     }
                 }
-                return CODE_UNK_0x1B;
+                return VCODE_MAX;
             }
             wchar_t getWCharCode(const PaneNameToCharCodeInSignMode* paneNameToCharCode, const char* paneName, u16 pageIdx) {
                 for (u16 i = 0; i < 20; i++) {
@@ -133,7 +133,7 @@ namespace textinput {
             void Base::onKey(u32 event, void* data) {
                 if (event == 4) {
                     VKeyCode keyCode = getVKeyCode((const char*)data);
-                    if (keyCode != CODE_UNK_0x1B) {
+                    if (keyCode != VCODE_MAX) {
                         switch (keyCode) {
                             case VCODE_SGNCLOSE:
                                 close();
@@ -256,7 +256,7 @@ namespace textinput {
                 const char* boundingBoxName = (const char*)data;
                 if (event == 4) {
                     VKeyCode ctrlKeyCode = getVKeyCode(boundingBoxName);
-                    if (ctrlKeyCode != CODE_UNK_0x1B) {
+                    if (ctrlKeyCode != VCODE_MAX) {
                         switch (ctrlKeyCode) {
                             case VCODE_SGNCLOSE:
                                 mpEventObserver->onSE(sound::SE_CHAR_DECIDE);

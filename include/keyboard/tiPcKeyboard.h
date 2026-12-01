@@ -67,9 +67,10 @@ namespace textinput {
             class Base : public KeyboardBase {
             public:
                 enum TranslateMode {
-                    TM_00 = 0,
-                    TM_01,
-                    TM_02,
+                    TM_DIRECT = 0,
+                    TM_HIRAGANA,
+                    TM_HANGUL = TM_HIRAGANA,
+                    TM_KATAKANA,
                 };
 
                 enum InputMode {
@@ -169,13 +170,13 @@ namespace textinput {
                     TranslateMode getTranslateMode() const {
                         switch (getABCInputModeInternal()) {
                             case IM_ABC_DIRECT:
-                                return TM_00;
+                                return TM_DIRECT;
                             case IM_ABC_HIRAGANA:
-                                return TM_01;
+                                return TM_HIRAGANA;
                             case IM_ABC_KATAKANA:
-                                return TM_02;
+                                return TM_KATAKANA;
                             default:
-                                return TM_00;
+                                return TM_DIRECT;
                         }
                     }
 

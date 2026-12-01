@@ -45,64 +45,64 @@ namespace textinput {
 
     // TODO: Location?
     typedef enum HVKCode {
-        HVK_NONE = 0x00,
+        HVKCODE_NONE = 0,
 
-        HVK_UNK_0x01,  // Escape
+        HVKCODE_ESCAPE,  // Escape
 
         // Main typing keypad keys
-        HVK_UNK_0x02,  // (Backtick/tilde)
-        HVK_UNK_0x03,  // Tab
-        HVK_UNK_0x04,  // Caps Lock
-        HVK_UNK_0x05,  // Shift
-        HVK_UNK_0x06,  // Ctrl
-        HVK_UNK_0x07,  // Alt
-        HVK_UNK_0x08,  // Gui + Space
-        HVK_UNK_0x09,  // Enter
-        HVK_UNK_0x0A,  // Backspace
-        HVK_UNK_0x0B,  // Gui
-        HVK_UNK_0x0C,  // Application
+        HVKCODE_TOGGLE_KANJI,   // (Backtick/tilde)
+        HVKCODE_TAB,            // Tab
+        HVKCODE_CAPS_LOCK,      // Caps Lock
+        HVKCODE_SHIFT,          // Shift
+        HVKCODE_CTRL,           // Ctrl
+        HVKCODE_ALT,            // Alt
+        HVKCODE_SPACE_SPECIAL,  // Gui + Space
+        HVKCODE_ENTER,          // Enter
+        HVKCODE_BACKSPACE,      // Backspace
+        HVKCODE_GUI,            // Gui
+        HVKCODE_APPLICATION,    // Application
 
         // Idk what this is
-        HVK_UNK_0x0D,
+        HVKCODE_UNUSED_13,
 
         // Language change keys
-        HVK_UNK_0x0E,  // International 5
-        HVK_UNK_0x0F,  // International 4
-        HVK_UNK_0x10,  // International 2
-        HVK_UNK_0x11,  // Lang 1
-        HVK_UNK_0x12,  // Lang 2
+        HVKCODE_INTL_5,  // International 5
+        HVKCODE_INTL_4,  // International 4
+        HVKCODE_INTL_2,  // International 2
+        HVKCODE_LANG_1,  // Lang 1
+        HVKCODE_LANG_2,  // Lang 2
 
         // Navigation keys (and num lock I guess)
-        HVK_UNK_0x13,  // Insert
-        HVK_UNK_0x14,  // Delete
-        HVK_UNK_0x15,  // Home
-        HVK_UNK_0x16,  // End
-        HVK_UNK_0x17,  // Page Up
-        HVK_UNK_0x18,  // Page Down
-        HVK_UNK_0x19,  // Print Screen
-        HVK_UNK_0x1A,  // Scroll Lock
-        HVK_UNK_0x1B,  // Pause
-        HVK_UNK_0x1C,  // Num Lock
+        HVKCODE_INSERT,       // Insert
+        HVKCODE_DELETE,       // Delete
+        HVKCODE_HOME,         // Home
+        HVKCODE_END,          // End
+        HVKCODE_PAGE_UP,      // Page Up
+        HVKCODE_PAGE_DOWN,    // Page Down
+        HVKCODE_PRINT_SCRN,   // Print Screen
+        HVKCODE_SCROLL_LOCK,  // Scroll Lock
+        HVKCODE_PAUSE,        // Pause
+        HVKCODE_NUM_LOCK,     // Num Lock
 
         // Arrow keys
-        HVK_UNK_0x1D,  // Up arrow
-        HVK_UNK_0x1E,  // Down arrow
-        HVK_UNK_0x1F,  // Left arrow
-        HVK_UNK_0x20,  // Right arrow
+        HVKCODE_ARROW_U,  // Up arrow
+        HVKCODE_ARROW_D,  // Down arrow
+        HVKCODE_ARROW_L,  // Left arrow
+        HVKCODE_ARROW_R,  // Right arrow
 
         // Function keys
-        HVK_UNK_0x21,  // F1
-        HVK_UNK_0x22,  // F2
-        HVK_UNK_0x23,  // F3
-        HVK_UNK_0x24,  // F4
-        HVK_UNK_0x25,  // F5
-        HVK_UNK_0x26,  // F6
-        HVK_UNK_0x27,  // F7
-        HVK_UNK_0x28,  // F8
-        HVK_UNK_0x29,  // F9
-        HVK_UNK_0x2A,  // F10
-        HVK_UNK_0x2B,  // F11
-        HVK_UNK_0x2C,  // F12
+        HVKCODE_F1,   // F1
+        HVKCODE_F2,   // F2
+        HVKCODE_F3,   // F3
+        HVKCODE_F4,   // F4
+        HVKCODE_F5,   // F5
+        HVKCODE_F6,   // F6
+        HVKCODE_F7,   // F7
+        HVKCODE_F8,   // F8
+        HVKCODE_F9,   // F9
+        HVKCODE_F10,  // F10
+        HVKCODE_F11,  // F11
+        HVKCODE_F12,  // F12
     } HVKCode;
 
     class Base {

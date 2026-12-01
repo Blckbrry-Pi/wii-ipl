@@ -113,16 +113,16 @@ namespace textinput {
                             {
                                 HVKCode ctrlCode;
                                 case KBD_KEY_KEYBOARD_RIGHTARROW:
-                                    ctrlCode = HVK_UNK_0x20;
+                                    ctrlCode = HVKCODE_ARROW_R;
                                     goto SEND_CTRL_CODE_CMD;
                                 case KBD_KEY_KEYBOARD_LEFTARROW:
-                                    ctrlCode = HVK_UNK_0x1F;
+                                    ctrlCode = HVKCODE_ARROW_L;
                                     goto SEND_CTRL_CODE_CMD;
                                 case KBD_KEY_KEYBOARD_DOWNARROW:
-                                    ctrlCode = HVK_UNK_0x1E;
+                                    ctrlCode = HVKCODE_ARROW_D;
                                     goto SEND_CTRL_CODE_CMD;
                                 case KBD_KEY_KEYBOARD_UPARROW:
-                                    ctrlCode = HVK_UNK_0x1D;
+                                    ctrlCode = HVKCODE_ARROW_U;
                                     goto SEND_CTRL_CODE_CMD;
 
                                 SEND_CTRL_CODE_CMD:
@@ -134,7 +134,7 @@ namespace textinput {
                         case KBD_KEY_KEYBOARD_SPACEBAR:
                             if (mgr()->getToolBar()->isQwerty() || !mgr()->getCellPhoneKeyboard()->isNumeric()) {
                                 if (!(modifierState & KBD_HID_MOD_GUI)) {
-                                    CommandReceiver::Command38Data values = {HVK_UNK_0x08, modifierState};
+                                    CommandReceiver::Command38Data values = {HVKCODE_SPACE_SPECIAL, modifierState};
                                     sendCommand(CommandReceiver::INPUT_COMMAND_38, &values);
                                 }
                             }
@@ -168,7 +168,7 @@ namespace textinput {
 
                     if (ch == L' ') {
                         if (modifierState & KBD_HID_MOD_GUI) {
-                            CommandReceiver::Command38Data cmdData = {HVK_UNK_0x08, modifierState};
+                            CommandReceiver::Command38Data cmdData = {HVKCODE_SPACE_SPECIAL, modifierState};
                             sendCommand(CommandReceiver::INPUT_COMMAND_38, &cmdData);
                         }
                     } else if (ch != L'\0') {
@@ -242,7 +242,7 @@ namespace textinput {
                         //     hwCode = HVK_NONE;
                         // }
 
-                        if (hwCode == HVK_UNK_0x1C) {
+                        if (hwCode == HVKCODE_NUM_LOCK) {
                             bool isNumLock = !(hkbManager.GetModifierState() & KBD_HID_MOD_NUM_LOCK);
                             if (!mgr()->getToolBar()->isQwerty() && mgr()->getCellPhoneKeyboard()->isNumeric()) {
                                 isNumLock = true;
@@ -256,12 +256,12 @@ namespace textinput {
                                     shouldSendHwKeycode = false;
                                     break;
 
-                                case HVK_UNK_0x15:
-                                case HVK_UNK_0x16:
-                                case HVK_UNK_0x1D:
-                                case HVK_UNK_0x1E:
-                                case HVK_UNK_0x1F:
-                                case HVK_UNK_0x20:
+                                case HVKCODE_HOME:
+                                case HVKCODE_END:
+                                case HVKCODE_ARROW_U:
+                                case HVKCODE_ARROW_D:
+                                case HVKCODE_ARROW_L:
+                                case HVKCODE_ARROW_R:
                                     break;
                             }
                         }
@@ -284,15 +284,15 @@ namespace textinput {
 
             HVKCode HWKeyboard::hidCodeToHwKeycode_(u8 key) {
                 if (key < KBD_KEY_KEYBOARD_3_HASH) {
-                    return HVK_NONE;
+                    return HVKCODE_NONE;
                 } else if (key < KBD_KEY_KEYBOARD_3_HASH + ARRAY_LENGTH(sCtrlCodeMap.nonModifier)) {
                     return (HVKCode)sCtrlCodeMap.nonModifier[key - KBD_KEY_KEYBOARD_3_HASH];
                 } else if (key < KBD_KEY_MODIFIER_BASE) {
-                    return HVK_NONE;
+                    return HVKCODE_NONE;
                 } else if (key < KBD_KEY_MODIFIER_BASE + ARRAY_LENGTH(sCtrlCodeMap.modifier)) {
                     return (HVKCode)sCtrlCodeMap.modifier[key - KBD_KEY_MODIFIER_BASE];
                 } else {
-                    return HVK_NONE;
+                    return HVKCODE_NONE;
                 }
             }
 
@@ -337,7 +337,7 @@ namespace textinput {
 
             wchar_t HWKeyboard::convertWCCode(wchar_t code) const {
                 if (mgr()->getToolBar()->isQwerty()) {
-                    if (mgr()->getPCKeyboard()->getTranslateMode() != pctype::Base::TM_00) {
+                    if (mgr()->getPCKeyboard()->getTranslateMode() != pctype::Base::TM_DIRECT) {
                         if (mgr()->getLanguage() == JP) {
                             switch (code) {
                                 case L',':
@@ -409,135 +409,135 @@ namespace textinput {
 
             // clang-format off
             const HWKeyboard::CtrlCodeMap HWKeyboard::sCtrlCodeMap = {{
-                0,             // KEYBOARD_3_HASH
-                0,             // KEYBOARD_4_DOLLAR
-                0,             // KEYBOARD_5_PERCENT
-                0,             // KEYBOARD_6_CARET
-                0,             // KEYBOARD_7_AMPERSAND
-                0,             // KEYBOARD_8_ASTERISK
-                0,             // KEYBOARD_9_OPENPARENS
-                0,             // KEYBOARD_0_CLOSEPARENS
-                HVK_UNK_0x09,  // KEYBOARD_ENTER
-                HVK_UNK_0x01,  // KEYBOARD_ESCAPE
-                HVK_UNK_0x0A,  // KEYBOARD_BACKSPACE
-                HVK_UNK_0x03,  // KEYBOARD_TAB
-                HVK_UNK_0x08,  // KEYBOARD_SPACEBAR
-                0,             // KEYBOARD_DASH_UNDERSCORE
-                0,             // KEYBOARD_EQUAL_PLUS
-                0,             // KEYBOARD_OPENBRACKET_OPENBRACE
-                0,             // KEYBOARD_CLOSEBRACKET_CLOSEBRACE
-                0,             // KEYBOARD_BACKSLASH_BAR
-                0,             // KEYBOARD_NON_US_HASH
-                0,             // KEYBOARD_SEMICOLON_COLON
-                0,             // KEYBOARD_SINGLEQUOTE_DOUBLEQUOTE
-                HVK_UNK_0x02,  // KEYBOARD_BACKTICK_TILDE
-                0,             // KEYBOARD_COMMA_LESSTHAN
-                0,             // KEYBOARD_PERIOD_GREATERTHAN
-                0,             // KEYBOARD_SLASH_QUESTION
-                HVK_UNK_0x04,  // KEYBOARD_CAPSLOCK
-                HVK_UNK_0x21,  // KEYBOARD_F1
-                HVK_UNK_0x22,  // KEYBOARD_F2
-                HVK_UNK_0x23,  // KEYBOARD_F3
-                HVK_UNK_0x24,  // KEYBOARD_F4
-                HVK_UNK_0x25,  // KEYBOARD_F5
-                HVK_UNK_0x26,  // KEYBOARD_F6
-                HVK_UNK_0x27,  // KEYBOARD_F7
-                HVK_UNK_0x28,  // KEYBOARD_F8
-                HVK_UNK_0x29,  // KEYBOARD_F9
-                HVK_UNK_0x2A,  // KEYBOARD_F10
-                HVK_UNK_0x2B,  // KEYBOARD_F11
-                HVK_UNK_0x2C,  // KEYBOARD_F12
-                HVK_UNK_0x19,  // KEYBOARD_PRINTSCREEN
-                HVK_UNK_0x1A,  // KEYBOARD_SCROLL_LOCK
-                HVK_UNK_0x1B,  // KEYBOARD_PAUSE
-                HVK_UNK_0x13,  // KEYBOARD_INSERT
-                HVK_UNK_0x15,  // KEYBOARD_HOME
-                HVK_UNK_0x17,  // KEYBOARD_PAGEUP
-                HVK_UNK_0x14,  // KEYBOARD_DELETE
-                HVK_UNK_0x16,  // KEYBOARD_END
-                HVK_UNK_0x18,  // KEYBOARD_PAGEDOWN
-                0,             // KEYBOARD_RIGHTARROW
-                0,             // KEYBOARD_LEFTARROW
-                0,             // KEYBOARD_DOWNARROW
-                0,             // KEYBOARD_UPARROW
-                HVK_UNK_0x1C,  // KEYPAD_NUMLOCK
-                0,             // KEYPAD_DIVIDE
-                0,             // KEYPAD_MULTIPLY
-                0,             // KEYPAD_MINUS
-                0,             // KEYPAD_PLUS
-                HVK_UNK_0x09,  // KEYPAD_ENTER
-                0,             // KEYPAD_1_END
-                0,             // KEYPAD_2_DOWNARROW
-                0,             // KEYPAD_3_PAGEDOWN
-                0,             // KEYPAD_4_LEFTARROW
-                0,             // KEYPAD_5
-                0,             // KEYPAD_6_RIGHTARROW
-                0,             // KEYPAD_7_HOME
-                0,             // KEYPAD_8_UPARROW
-                0,             // KEYPAD_9_PAGEUP
-                0,             // KEYPAD_0_INSERT
-                0,             // KEYPAD_PERIOD_DELETE
-                0,             // KEYBOARD_NON_US_SLASH
-                HVK_UNK_0x0C,  // KEYBOARD_APPLICATION
-                0,             // KEYBOARD_POWER
-                0,             // KEYPAD_EQUAL
-                0,             // KEYBOARD_F13
-                0,             // KEYBOARD_F14
-                0,             // KEYBOARD_F15
-                0,             // KEYBOARD_F16
-                0,             // KEYBOARD_F17
-                0,             // KEYBOARD_F18
-                0,             // KEYBOARD_F19
-                0,             // KEYBOARD_F20
-                0,             // KEYBOARD_F21
-                0,             // KEYBOARD_F22
-                0,             // KEYBOARD_F23
-                0,             // KEYBOARD_F24
-                0,             // KEYBOARD_EXECUTE
-                0,             // KEYBOARD_HELP
-                0,             // KEYBOARD_MENU
-                0,             // KEYBOARD_SELECT
-                0,             // KEYBOARD_STOP
-                0,             // KEYBOARD_AGAIN
-                0,             // KEYBOARD_UNDO
-                0,             // KEYBOARD_CUT
-                0,             // KEYBOARD_COPY
-                0,             // KEYBOARD_PASTE
-                0,             // KEYBOARD_FIND
-                0,             // KEYBOARD_MUTE
-                0,             // KEYBOARD_VOLUME_UP
-                0,             // KEYBOARD_VOLUME_DOWN
-                0,             // KEYBOARD_LOCKING_CAPS_LOCK
-                0,             // KEYBOARD_LOCKING_NUM_LOCK
-                0,             // KEYBOARD_LOCKING_SCROLL_LOCK
-                0,             // KEYPAD_COMMA
-                0,             // KEYPAD_EQUALSIGN
-                0,             // KEYBOARD_INTERNATIONAL1
-                HVK_UNK_0x10,  // KEYBOARD_INTERNATIONAL2
-                0,             // KEYBOARD_INTERNATIONAL3
-                HVK_UNK_0x0F,  // KEYBOARD_INTERNATIONAL4
-                HVK_UNK_0x0E,  // KEYBOARD_INTERNATIONAL5
-                0,             // KEYBOARD_INTERNATIONAL6
-                0,             // KEYBOARD_INTERNATIONAL7
-                0,             // KEYBOARD_INTERNATIONAL8
-                0,             // KEYBOARD_INTERNATIONAL9
-                HVK_UNK_0x11,  // KEYBOARD_LANG1
-                HVK_UNK_0x12,  // KEYBOARD_LANG2
-                0,             // KEYBOARD_LANG3
-                0,             // KEYBOARD_LANG4
-                0,             // KEYBOARD_LANG5
-                0,             // KEYBOARD_LANG6
-                0,             // KEYBOARD_LANG7
-                0,             // KEYBOARD_LANG8
+                0,                      // KEYBOARD_3_HASH
+                0,                      // KEYBOARD_4_DOLLAR
+                0,                      // KEYBOARD_5_PERCENT
+                0,                      // KEYBOARD_6_CARET
+                0,                      // KEYBOARD_7_AMPERSAND
+                0,                      // KEYBOARD_8_ASTERISK
+                0,                      // KEYBOARD_9_OPENPARENS
+                0,                      // KEYBOARD_0_CLOSEPARENS
+                HVKCODE_ENTER,          // KEYBOARD_ENTER
+                HVKCODE_ESCAPE,         // KEYBOARD_ESCAPE
+                HVKCODE_BACKSPACE,      // KEYBOARD_BACKSPACE
+                HVKCODE_TAB,            // KEYBOARD_TAB
+                HVKCODE_SPACE_SPECIAL,  // KEYBOARD_SPACEBAR
+                0,                      // KEYBOARD_DASH_UNDERSCORE
+                0,                      // KEYBOARD_EQUAL_PLUS
+                0,                      // KEYBOARD_OPENBRACKET_OPENBRACE
+                0,                      // KEYBOARD_CLOSEBRACKET_CLOSEBRACE
+                0,                      // KEYBOARD_BACKSLASH_BAR
+                0,                      // KEYBOARD_NON_US_HASH
+                0,                      // KEYBOARD_SEMICOLON_COLON
+                0,                      // KEYBOARD_SINGLEQUOTE_DOUBLEQUOTE
+                HVKCODE_TOGGLE_KANJI,   // KEYBOARD_BACKTICK_TILDE
+                0,                      // KEYBOARD_COMMA_LESSTHAN
+                0,                      // KEYBOARD_PERIOD_GREATERTHAN
+                0,                      // KEYBOARD_SLASH_QUESTION
+                HVKCODE_CAPS_LOCK,      // KEYBOARD_CAPSLOCK
+                HVKCODE_F1,             // KEYBOARD_F1
+                HVKCODE_F2,             // KEYBOARD_F2
+                HVKCODE_F3,             // KEYBOARD_F3
+                HVKCODE_F4,             // KEYBOARD_F4
+                HVKCODE_F5,             // KEYBOARD_F5
+                HVKCODE_F6,             // KEYBOARD_F6
+                HVKCODE_F7,             // KEYBOARD_F7
+                HVKCODE_F8,             // KEYBOARD_F8
+                HVKCODE_F9,             // KEYBOARD_F9
+                HVKCODE_F10,            // KEYBOARD_F10
+                HVKCODE_F11,            // KEYBOARD_F11
+                HVKCODE_F12,            // KEYBOARD_F12
+                HVKCODE_PRINT_SCRN,     // KEYBOARD_PRINTSCREEN
+                HVKCODE_SCROLL_LOCK,    // KEYBOARD_SCROLL_LOCK
+                HVKCODE_PAUSE,          // KEYBOARD_PAUSE
+                HVKCODE_INSERT,         // KEYBOARD_INSERT
+                HVKCODE_HOME,           // KEYBOARD_HOME
+                HVKCODE_PAGE_UP,        // KEYBOARD_PAGEUP
+                HVKCODE_DELETE,         // KEYBOARD_DELETE
+                HVKCODE_END,            // KEYBOARD_END
+                HVKCODE_PAGE_DOWN,      // KEYBOARD_PAGEDOWN
+                0,                      // KEYBOARD_RIGHTARROW
+                0,                      // KEYBOARD_LEFTARROW
+                0,                      // KEYBOARD_DOWNARROW
+                0,                      // KEYBOARD_UPARROW
+                HVKCODE_NUM_LOCK,       // KEYPAD_NUMLOCK
+                0,                      // KEYPAD_DIVIDE
+                0,                      // KEYPAD_MULTIPLY
+                0,                      // KEYPAD_MINUS
+                0,                      // KEYPAD_PLUS
+                HVKCODE_ENTER,          // KEYPAD_ENTER
+                0,                      // KEYPAD_1_END
+                0,                      // KEYPAD_2_DOWNARROW
+                0,                      // KEYPAD_3_PAGEDOWN
+                0,                      // KEYPAD_4_LEFTARROW
+                0,                      // KEYPAD_5
+                0,                      // KEYPAD_6_RIGHTARROW
+                0,                      // KEYPAD_7_HOME
+                0,                      // KEYPAD_8_UPARROW
+                0,                      // KEYPAD_9_PAGEUP
+                0,                      // KEYPAD_0_INSERT
+                0,                      // KEYPAD_PERIOD_DELETE
+                0,                      // KEYBOARD_NON_US_SLASH
+                HVKCODE_APPLICATION,    // KEYBOARD_APPLICATION
+                0,                      // KEYBOARD_POWER
+                0,                      // KEYPAD_EQUAL
+                0,                      // KEYBOARD_F13
+                0,                      // KEYBOARD_F14
+                0,                      // KEYBOARD_F15
+                0,                      // KEYBOARD_F16
+                0,                      // KEYBOARD_F17
+                0,                      // KEYBOARD_F18
+                0,                      // KEYBOARD_F19
+                0,                      // KEYBOARD_F20
+                0,                      // KEYBOARD_F21
+                0,                      // KEYBOARD_F22
+                0,                      // KEYBOARD_F23
+                0,                      // KEYBOARD_F24
+                0,                      // KEYBOARD_EXECUTE
+                0,                      // KEYBOARD_HELP
+                0,                      // KEYBOARD_MENU
+                0,                      // KEYBOARD_SELECT
+                0,                      // KEYBOARD_STOP
+                0,                      // KEYBOARD_AGAIN
+                0,                      // KEYBOARD_UNDO
+                0,                      // KEYBOARD_CUT
+                0,                      // KEYBOARD_COPY
+                0,                      // KEYBOARD_PASTE
+                0,                      // KEYBOARD_FIND
+                0,                      // KEYBOARD_MUTE
+                0,                      // KEYBOARD_VOLUME_UP
+                0,                      // KEYBOARD_VOLUME_DOWN
+                0,                      // KEYBOARD_LOCKING_CAPS_LOCK
+                0,                      // KEYBOARD_LOCKING_NUM_LOCK
+                0,                      // KEYBOARD_LOCKING_SCROLL_LOCK
+                0,                      // KEYPAD_COMMA
+                0,                      // KEYPAD_EQUALSIGN
+                0,                      // KEYBOARD_INTERNATIONAL1
+                HVKCODE_INTL_2,         // KEYBOARD_INTERNATIONAL2
+                0,                      // KEYBOARD_INTERNATIONAL3
+                HVKCODE_INTL_4,         // KEYBOARD_INTERNATIONAL4
+                HVKCODE_INTL_5,         // KEYBOARD_INTERNATIONAL5
+                0,                      // KEYBOARD_INTERNATIONAL6
+                0,                      // KEYBOARD_INTERNATIONAL7
+                0,                      // KEYBOARD_INTERNATIONAL8
+                0,                      // KEYBOARD_INTERNATIONAL9
+                HVKCODE_LANG_1,         // KEYBOARD_LANG1
+                HVKCODE_LANG_2,         // KEYBOARD_LANG2
+                0,                      // KEYBOARD_LANG3
+                0,                      // KEYBOARD_LANG4
+                0,                      // KEYBOARD_LANG5
+                0,                      // KEYBOARD_LANG6
+                0,                      // KEYBOARD_LANG7
+                0,                      // KEYBOARD_LANG8
             }, {
-                HVK_UNK_0x06,  // KEYBOARD_L_CONTROL
-                HVK_UNK_0x05,  // KEYBOARD_L_SHIFT
-                HVK_UNK_0x07,  // KEYBOARD_L_ALT
-                HVK_UNK_0x0B,  // KEYBOARD_L_GUI
-                HVK_UNK_0x06,  // KEYBOARD_R_CONTROL
-                HVK_UNK_0x05,  // KEYBOARD_R_SHIFT
-                HVK_UNK_0x07,  // KEYBOARD_R_ALT
-                HVK_UNK_0x0B,  // KEYBOARD_R_GUI
+                HVKCODE_CTRL,   // KEYBOARD_L_CONTROL
+                HVKCODE_SHIFT,  // KEYBOARD_L_SHIFT
+                HVKCODE_ALT,    // KEYBOARD_L_ALT
+                HVKCODE_GUI,    // KEYBOARD_L_GUI
+                HVKCODE_CTRL,   // KEYBOARD_R_CONTROL
+                HVKCODE_SHIFT,  // KEYBOARD_R_SHIFT
+                HVKCODE_ALT,    // KEYBOARD_R_ALT
+                HVKCODE_GUI,    // KEYBOARD_R_GUI
             },};
             // clang-format on
         }  // namespace hwkey

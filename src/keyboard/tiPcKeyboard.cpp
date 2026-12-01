@@ -120,22 +120,22 @@ namespace textinput {
                 {"P_key_DELETE",     VCODE_DELETE},
                 {"P_key_CAPS",       VCODE_CAPS},
                 {"P_key_SHIFT",      VCODE_SHIFT},
-                {"P_key_SPACE",      CODE_UNK_0x02},
+                {"P_key_SPACE",      VCODE_SPACE},
 
                 {"P_Gkey_LF",        VCODE_RETURN},
                 {"P_Gkey_DELETE",    VCODE_DELETE},
-                {"P_Gkey_SPACE",     CODE_UNK_0x02},
+                {"P_Gkey_SPACE",     VCODE_SPACE},
 
-                {"W_USEU_prdc_lang", CODE_UNK_0x0A},
-                {"W_USEU_Chng_sign", CODE_UNK_0x0D},
-                {"W_JP_Chng_ABC",    CODE_UNK_0x0B},
+                {"W_USEU_prdc_lang", VCODE_CHANGE_PRDC_LANG},
+                {"W_USEU_Chng_sign", VCODE_SPECIAL_INPUT},
+                {"W_JP_Chng_ABC",    VCODE_QWERTY_ON},
                 {"W_JP_Chng_KANA",   VCODE_QWERTY_OFF},
-                {"W_JP_Chng_sign",   CODE_UNK_0x0D},
+                {"W_JP_Chng_sign",   VCODE_SPECIAL_INPUT},
                 {"P_Mode_roma_hira", VCODE_TRANSLATEMODE_1},
                 {"P_Mode_roma_kata", VCODE_TRANSLATEMODE_2},
                 {"P_Mode_direct",    VCODE_TRANSLATEMODE_0},
-                {"P_hiragana",       CODE_UNK_0x12},
-                {"P_katakana",       CODE_UNK_0x13},
+                {"P_hiragana",       VCODE_MODE_HIRAGANA},
+                {"P_katakana",       VCODE_MODE_KATAKANA},
                 {"P_Gkey_komoji",    VCODE_CONVERT_SMALL},
                 {"P_Gkey_handaku",   VCODE_CONVERT_HANDAKU},
                 {"P_Gkey_dakuten",   VCODE_CONVERT_DAKUTEN},
@@ -426,7 +426,6 @@ namespace textinput {
             const wchar_t lbl_81614A54[26] = {L'ㅁ', L'ㅠ', L'ㅊ', L'ㅇ', L'ㄸ', L'ㄹ', L'ㅎ', L'ㅗ', L'ㅑ', L'ㅓ', L'ㅏ', L'ㅣ', L'ㅡ',
                                               L'ㅜ', L'ㅒ', L'ㅖ', L'ㅃ', L'ㄲ', L'ㄴ', L'ㅆ', L'ㅕ', L'ㅍ', L'ㅉ', L'ㅌ', L'ㅛ', L'ㅋ'};
 
-            // Why does base require (and incorrectly )
             #define PANE_TO_ANIM_FILES__BASE FILE(NORMAL), FILE(FOCUS_IN), FILE(FOCUS_OUT), FILE(ROLL_OVER), FILE(PUSHED)
             #define PANE_TO_ANIM_FILES__TOGGLEABLE FILE(TOGGLE_ON), FILE(TOGGLE_OFF)
             #define PANE_TO_ANIM_FILES__TARGETABLE FILE(TARGET_ON)
@@ -588,7 +587,7 @@ namespace textinput {
             wchar_t Base::transformHardwareWChar(wchar_t ch) const {
                 ch = inputform::DeadKeyStream::ToIndependentClass(ch);
                 ch = mgr()->getHWKeyboard()->convertWCCode(ch);
-                if (mgr()->getToolBar()->isQwerty() && mgr()->getPCKeyboard()->getTranslateMode() != TM_00 && mgr()->getLanguage() == KR) {
+                if (mgr()->getToolBar()->isQwerty() && mgr()->getPCKeyboard()->getTranslateMode() != TM_DIRECT && mgr()->getLanguage() == KR) {
                     ch = convertHangul(ch, isCapsOn());
                 }
                 return ch;
@@ -636,23 +635,23 @@ namespace textinput {
                             sendCommand(CommandReceiver::INPUT_COMMAND_7, NULL);
                             sendCommand(CommandReceiver::INPUT_COMMAND_39, NULL);
                             break;
-                        case CODE_UNK_0x02:
+                        case VCODE_SPACE:
                             if (mpManager->getInputForm()->canConvert()) {
                                 sendCommand(CommandReceiver::INPUT_COMMAND_40, NULL);
                             } else {
                                 sendInputWChar(L' ', false);
                             }
                             break;
-                        case CODE_UNK_0x0B:
+                        case VCODE_QWERTY_ON:
                             setABC(true);
                             break;
                         case VCODE_QWERTY_OFF:
                             setABC(false);
                             break;
-                        case CODE_UNK_0x0D:
+                        case VCODE_SPECIAL_INPUT:
                             goSignInputMode();
                             break;
-                        case CODE_UNK_0x0A:
+                        case VCODE_CHANGE_PRDC_LANG:
                             changePredictLanguage();
                             break;
                         case VCODE_SET_AIU_INPUT_MODE_4:
@@ -661,25 +660,25 @@ namespace textinput {
                         case VCODE_TRANSLATEMODE_0: {
                             u32 cmdData[1] = {tistring::Decolated::TM_NONE};
                             sendCommand(CommandReceiver::INPUT_COMMAND_18, &cmdData);
-                            setTranslateMode(TM_00);
+                            setTranslateMode(TM_DIRECT);
                             break;
                         }
                         case VCODE_TRANSLATEMODE_1: {
                             u32 cmdData[1] = {tistring::Decolated::TM_ROMAJI_HIRAGANA};
                             sendCommand(CommandReceiver::INPUT_COMMAND_18, &cmdData);
-                            setTranslateMode(TM_01);
+                            setTranslateMode(TM_HIRAGANA);
                             break;
                         }
                         case VCODE_TRANSLATEMODE_2: {
                             u32 cmdData[1] = {tistring::Decolated::TM_ROMAJI_KATAKANA};
                             sendCommand(CommandReceiver::INPUT_COMMAND_18, &cmdData);
-                            setTranslateMode(TM_02);
+                            setTranslateMode(TM_KATAKANA);
                             break;
                         }
-                        case CODE_UNK_0x12:
+                        case VCODE_MODE_HIRAGANA:
                             mKeyState.setAIUInputModeInternal(KeyState::IM_AIU_HIRAGANA);
                             break;
-                        case CODE_UNK_0x13:
+                        case VCODE_MODE_KATAKANA:
                             mKeyState.setAIUInputModeInternal(KeyState::IM_AIU_KATAKANA);
                             break;
                         case VCODE_CONVERT_DAKUTEN:
@@ -735,10 +734,10 @@ namespace textinput {
                 if (!mKeyState.isAIU()) {
                     CommandReceiver::ChangeKanaModeData kanaMode;
                     switch (mKeyState.getTranslateMode()) {
-                        case TM_01:
+                        case TM_HIRAGANA:
                             kanaMode.bKanaOn = true;
                             break;
-                        case TM_02:
+                        case TM_KATAKANA:
                             kanaMode.bKanaOn = false;
                             break;
                         default:
@@ -774,7 +773,7 @@ namespace textinput {
                         return mpLangDepData->pPaneNameToControlKey[i].code;
                     }
                 }
-                return CODE_UNK_0x1B;
+                return VCODE_MAX;
             }
             VKeyCode Base::getControlKey(char* paneName) {
                 return mKeyState.getControlKey(paneName);
@@ -864,13 +863,13 @@ namespace textinput {
             void Base::setTranslateMode(TranslateMode mode) {
                 KeyState::InternalABCInputMode abcInputMode;
                 switch (mode) {
-                    case TM_00:
+                    case TM_DIRECT:
                         abcInputMode = KeyState::IM_ABC_DIRECT;
                         break;
-                    case TM_01:
+                    case TM_HIRAGANA:
                         abcInputMode = KeyState::IM_ABC_HIRAGANA;
                         break;
-                    case TM_02:
+                    case TM_KATAKANA:
                         abcInputMode = KeyState::IM_ABC_KATAKANA;
                         break;
                 }
@@ -1421,7 +1420,7 @@ namespace textinput {
                         case VCODE_RETURN:
                             mpEventObserver->onSE(sound::SE_CHAR_DECIDE);
                             break;
-                        case CODE_UNK_0x0B:
+                        case VCODE_QWERTY_ON:
                             if (!isABC()) {
                                 mpEventObserver->onSE(sound::SE_KETAI_MODE_SWITCHING);
                                 searchAnmPane("W_JP_Chng_KANA")->changeAnimation(ANIM_TOGGLE_OFF);
@@ -1433,13 +1432,13 @@ namespace textinput {
                                 searchAnmPane("W_JP_Chng_ABC")->changeAnimation(ANIM_TOGGLE_OFF);
                             }
                             break;
-                        case CODE_UNK_0x12:
+                        case VCODE_MODE_HIRAGANA:
                             if (mKeyState.aiuInputModeInternalIs(Base::KeyState::IM_AIU_KATAKANA)) {
                                 mpEventObserver->onSE(sound::SE_KETAI_MODE_SWITCHING);
                                 searchAnmPane("P_katakana")->changeAnimation(ANIM_TOGGLE_OFF);
                             }
                             break;
-                        case CODE_UNK_0x13:
+                        case VCODE_MODE_KATAKANA:
                             if (mKeyState.aiuInputModeInternalIs(Base::KeyState::IM_AIU_HIRAGANA)) {
                                 mpEventObserver->onSE(sound::SE_KETAI_MODE_SWITCHING);
                                 searchAnmPane("P_hiragana")->changeAnimation(ANIM_TOGGLE_OFF);
@@ -1757,15 +1756,15 @@ namespace textinput {
                             break;
                     }
                     switch (mode) {
-                        case Base::TM_00:
+                        case Base::TM_DIRECT:
                             searchAnmPane("P_Mode_direct")->onAnmEvent(nw4rmanager::AnmPane::PE_0);
                             searchAnmPane("P_Mode_kr_eng")->onAnmEvent(nw4rmanager::AnmPane::PE_0);
                             break;
-                        case Base::TM_01:
+                        case Base::TM_HIRAGANA:
                             searchAnmPane("P_Mode_roma_hira")->onAnmEvent(nw4rmanager::AnmPane::PE_0);
                             searchAnmPane("P_Mode_kr_han")->onAnmEvent(nw4rmanager::AnmPane::PE_0);
                             break;
-                        case Base::TM_02:
+                        case Base::TM_KATAKANA:
                             searchAnmPane("P_Mode_roma_kata")->onAnmEvent(nw4rmanager::AnmPane::PE_0);
                             break;
                     }

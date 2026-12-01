@@ -851,14 +851,14 @@ namespace textinput {
                     if (currString == mpString) {
                         onPressLeft();
                     } else {
-                        onHKBCtrlCode(HVK_UNK_0x1F, 0);
+                        onHKBCtrlCode(HVKCODE_ARROW_L, 0);
                     }
                     return;
                 case INPUT_COMMAND_9:
                     if (currString == mpString) {
                         onPressRight();
                     } else {
-                        onHKBCtrlCode(HVK_UNK_0x20, 0);
+                        onHKBCtrlCode(HVKCODE_ARROW_R, 0);
                     }
                     return;
                 case INPUT_COMMAND_10:
@@ -1179,10 +1179,10 @@ namespace textinput {
                 }
                 case INPUT_COMMAND_46: {
                     if (meLanguage == CN && !mpManager->getPCKeyboard()->isOnlyQwerty() && mpManager->getPCKeyboard()->isLangKeyActive()) {
-                        if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_00) {
-                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_01);
+                        if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_DIRECT) {
+                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_HANGUL);
                         } else {
-                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_00);
+                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_DIRECT);
                         }
                     }
                     break;
@@ -2182,7 +2182,7 @@ namespace textinput {
                 confirmInput_();
             }
             if (meLanguage == KR) {
-                if (mpManager->getPCKeyboard()->getTranslateMode() != keyboard::pctype::Base::TM_00) {
+                if (mpManager->getPCKeyboard()->getTranslateMode() != keyboard::pctype::Base::TM_DIRECT) {
                     if (util::isAlphabet(ch) && (param_3 & 2) != 0) {
                         ch = util::reverseLetterCaseW(ch);
                     }
@@ -2227,7 +2227,7 @@ namespace textinput {
 
             if (meLanguage == KR) {
                 if (mpManager->getToolBar()->isQwerty()) {
-                    if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_00) {
+                    if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_DIRECT) {
                         return mpString;
                     }
                 } else {
@@ -2267,32 +2267,32 @@ namespace textinput {
         void Base::onHKBCtrlCode(textinput::HVKCode code, u32 param_3) {
             tistring::Decolated* ptVar2 = getCurrentString(false);
             switch (code) {
-                case HVK_UNK_0x02:
+                case HVKCODE_TOGGLE_KANJI:
                     if (mePredictMode != PM_Atok)
                         break;
                     toggleAtokMode_(0);
                     break;
 
-                case HVK_UNK_0x11:
+                case HVKCODE_LANG_1:
                     if (mePredictMode == PM_Atok) {
-                        if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_01) {
-                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_02);
-                        } else if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_02) {
-                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_01);
+                        if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_HIRAGANA) {
+                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_KATAKANA);
+                        } else if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_KATAKANA) {
+                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_HIRAGANA);
                         }
                         toggleAtokMode_(1);
                     } else if (meLanguage == KR && !mpManager->getPCKeyboard()->isOnlyQwerty() && mpManager->getPCKeyboard()->isLangKeyActive()) {
-                        if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_00) {
-                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_01);
+                        if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_DIRECT) {
+                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_HANGUL);
                         } else {
-                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_00);
+                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_DIRECT);
                         }
                     }
                     break;
 
-                case HVK_UNK_0x12:
+                case HVKCODE_LANG_2:
                     if (mePredictMode == PM_Atok) {
-                        if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_00 && !mbPredictOn) {
+                        if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_DIRECT && !mbPredictOn) {
                             if (!mpManager->getPCKeyboard()->isOnlyQwerty()) {
                                 onSE(sound::SE_CHAR_CURSOR_FIX);
                             }
@@ -2302,15 +2302,15 @@ namespace textinput {
                     }
                     break;
 
-                case HVK_UNK_0x24:
+                case HVKCODE_F4:
                     if (mePredictMode == PM_Atok) {
                         toggleAtokMode_(0);
                     } else if (meLanguage == KR || meLanguage == CN) {
                         if (!mpManager->getPCKeyboard()->isOnlyQwerty() && mpManager->getPCKeyboard()->isLangKeyActive()) {
-                            if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_00) {
-                                mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_01);
+                            if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_DIRECT) {
+                                mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_HANGUL);
                             } else {
-                                mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_00);
+                                mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_DIRECT);
                             }
                         }
                     } else if (mePredictMode != PM_Off) {
@@ -2320,45 +2320,45 @@ namespace textinput {
                     }
                     break;
 
-                case HVK_UNK_0x01:
+                case HVKCODE_ESCAPE:
                     if (ptVar2 == mpUnfixString) {
                         mpUnfixString->unselect();
                         updateCandidateState_();
                     }
                     break;
 
-                case HVK_UNK_0x09:
+                case HVKCODE_ENTER:
                     onCommand(INPUT_COMMAND_7, NULL);
                     onCommand(INPUT_COMMAND_39, NULL);
                     break;
 
-                case HVK_UNK_0x08:
+                case HVKCODE_SPACE_SPECIAL:
                     onSpaceKeyHWKB(param_3);
                     break;
 
-                case HVK_UNK_0x1D:
+                case HVKCODE_ARROW_U:
                     onCommand(INPUT_COMMAND_44, NULL);
                     break;
-                case HVK_UNK_0x1E:
+                case HVKCODE_ARROW_D:
                     onCommand(INPUT_COMMAND_45, NULL);
                     break;
-                case HVK_UNK_0x1F:
+                case HVKCODE_ARROW_L:
                     onCommand(INPUT_COMMAND_42, NULL);
                     break;
-                case HVK_UNK_0x20:
+                case HVKCODE_ARROW_R:
                     onCommand(INPUT_COMMAND_43, NULL);
                     break;
 
-                case HVK_UNK_0x10:
+                case HVKCODE_INTL_2:
                     if (mePredictMode != PM_Atok)
                         break;
 
-                    if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_01) {
-                        mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_02);
-                    } else if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_02) {
-                        mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_01);
+                    if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_HIRAGANA) {
+                        mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_KATAKANA);
+                    } else if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_KATAKANA) {
+                        mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_HIRAGANA);
                     } else if (!mpManager->getPCKeyboard()->isOnlyQwerty()) {
-                        mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_01);
+                        mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_HIRAGANA);
                     }
                     break;
             }
@@ -2852,11 +2852,11 @@ namespace textinput {
                     return;
 
                 b3 = !mbPredictOn;
-                if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_00) {
+                if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_DIRECT) {
                     b3 = true;
                 }
             } else {
-                b3 = mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_00;
+                b3 = mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_DIRECT;
             }
 
             bool b2 = b3;
@@ -2867,11 +2867,11 @@ namespace textinput {
             }
 
             if (b2) {
-                if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_00) {
-                    mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_01);
+                if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_DIRECT) {
+                    mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_HIRAGANA);
                 }
             } else {
-                mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_00);
+                mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_DIRECT);
             }
 
             if (mpManager->getCandidateBox()->isActive() && mbPredictOn != b2) {
@@ -2923,7 +2923,7 @@ namespace textinput {
             if (mePredictMode == PM_Atok) {
                 // FIXME: Go back and test on US and EU
                 if (mpManager->getToolBar()->isQwerty() && mpManager->getPCKeyboard()->isABC() &&
-                    mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_00) {
+                    mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_DIRECT) {
                     mpUnfixString->setUnk_0x080(true);
                 } else if (!mpManager->getToolBar()->isQwerty() &&
                            mpManager->getCellPhoneKeyboard()->getInputMode() == keyboard::cellphonetype::Base::INPUT_MODE_UNK_VARIABLE) {
@@ -2984,10 +2984,10 @@ namespace textinput {
             if (param_2 & 8) {
                 if (meLanguage == CN || meLanguage == KR) {
                     if (!mpManager->getPCKeyboard()->isOnlyQwerty() && mpManager->getPCKeyboard()->isLangKeyActive()) {
-                        if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_00) {
-                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_01);
+                        if (mpManager->getPCKeyboard()->getTranslateMode() == keyboard::pctype::Base::TM_DIRECT) {
+                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_HANGUL);
                         } else {
-                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_00);
+                            mpManager->getPCKeyboard()->setTranslateMode(keyboard::pctype::Base::TM_DIRECT);
                         }
                     }
                 }
