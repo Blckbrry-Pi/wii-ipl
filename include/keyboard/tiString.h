@@ -1,7 +1,8 @@
 #ifndef TEXTINPUT_STRING_BASE_H
 #define TEXTINPUT_STRING_BASE_H
 
-#include "tiKoreanInput.h"
+#include "keyboard/tiKoreanInput.h"
+#include "keyboard/tiUtil.h"
 
 #include <revolution/kpr.h>
 #include <revolution/mem/allocator.h>
@@ -129,16 +130,98 @@ namespace textinput {
             void setTranslateMode(TranslateMode translateMode);
             void setLength(u16 newLen) override;
 
-        private:
-            inline u16 translateInputChar(wchar_t ch, wchar_t* stringOut);
+        protected:
+            u16 translateInputChar(wchar_t ch, wchar_t* stringOut);
 
+            inline u16 translateDirect(wchar_t ch, wchar_t* string) {
+                string[0] = (wchar_t)ch;
+                string[1] = L'\0';
+                return 1;
+            }
+            inline u16 translateHangul(wchar_t ch, wchar_t* string) {
+                wchar_t converted = HangulStream::QwertyToHangul(ch);
+                u32 len = 0;
+                if (converted == ch) {
+                    mHangulStream.Flush();
+
+                    u16 translatedKana = string[len] = mHangulStream.Get();
+                    if (translatedKana != L'\0')
+                        len++;
+
+                    if (ch != L'\n' || translatedKana == L'\0') {
+                        string[len++] = ch;
+                    }
+                    string[len] = L'\0';
+
+                    mKanaBuf[0] = L'\0';
+                    return len;
+                } else {
+                    mHangulStream.Put(converted);
+
+                    u16 translatedKana = string[len] = mHangulStream.Get();
+                    if (translatedKana != L'\0')
+                        len++;
+                    string[len] = L'\0';
+
+                    mKanaBuf[0] = mHangulStream.GetUnfixed(0);
+                    mKanaBuf[1] = L'\0';
+                    return len;
+                }
+            }
+            // These are super close but not quite the same
+            inline u16 translateRomajiKana(wchar_t& ch, wchar_t* string) {
+                mKanaBuf[4] = L'\0';
+                mKanaBuf[3] = L'\0';
+                mKanaBuf[2] = L'\0';
+                mKanaBuf[1] = L'\0';
+                mKanaBuf[0] = L'\0';
+
+                u32 len;
+                if (ch == L'\n' && KPRLookAhead(&mKanaStream.mQueue, NULL, 0) != 0) {
+                    len = KPRPutChar(&mKanaStream.mQueue, L'\xFFFF');
+                } else {
+                    ch = util::toWLower(ch);
+                    len = KPRPutChar(&mKanaStream.mQueue, ch);
+                }
+                for (u8 i = 0; i < len; i++) {
+                    string[i] = KPRGetChar(&mKanaStream.mQueue);
+                }
+                KPRLookAhead(&mKanaStream.mQueue, mKanaBuf, 5);
+                return len;
+            }
+            inline u16 translateRomajiKana2(wchar_t& ch, wchar_t* string) {
+                mKanaBuf[0] = L'\0';
+                mKanaBuf[1] = L'\0';
+                mKanaBuf[2] = L'\0';
+                mKanaBuf[3] = L'\0';
+                mKanaBuf[4] = L'\0';
+
+                u8 i;
+                u32 len;
+                if (ch == L'\n' && KPRLookAhead(&mKanaStream.mQueue, NULL, 0) != 0) {
+                    len = KPRPutChar(&mKanaStream.mQueue, L'\xFFFF');
+                } else {
+                    ch = util::toWLower(ch);
+                    len = KPRPutChar(&mKanaStream.mQueue, ch);
+                }
+                for (i = 0; i < len; i++) {
+                    string[i] = KPRGetChar(&mKanaStream.mQueue);
+                }
+                KPRLookAhead(&mKanaStream.mQueue, mKanaBuf, 5);
+                return len;
+            }
+
+            // KanaStream* getKanaStream() { return &mKanaStream; }
+
+        private:
             u32 mCursorStart;              // 0x18
             u32 mCursorEnd;                // 0x1C
             bool mbIsSustaining;           // 0x20
             TranslateMode mTranslateMode;  // 0x24
-            KanaStream mKanaStream;        // 0x28
-            HangulStream mHangulStream;    // 0x40
-            wchar_t mKanaBuf[5];           // 0x42 (U/E/J)
+        protected:
+            KanaStream mKanaStream;      // 0x28
+            HangulStream mHangulStream;  // 0x40
+            wchar_t mKanaBuf[5];         // 0x42 (U/E/J)
         };
     }  // namespace tistring
 }  // namespace textinput

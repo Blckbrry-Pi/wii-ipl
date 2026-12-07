@@ -1,7 +1,5 @@
 #include "keyboard/tiString.h"
 
-#include "keyboard/tiUtil.h"
-
 #include <revolution/kpr.h>
 #include <wchar.h>
 
@@ -134,57 +132,58 @@ namespace textinput {
             string[1] = L'\0';
             string[0] = L'\0';
             if (mTranslateMode == TM_ROMAJI_HIRAGANA || mTranslateMode == TM_ROMAJI_KATAKANA) {
-                mKanaBuf[4] = L'\0';
-                mKanaBuf[3] = L'\0';
-                mKanaBuf[2] = L'\0';
-                mKanaBuf[1] = L'\0';
-                mKanaBuf[0] = L'\0';
+                // mKanaBuf[4] = L'\0';
+                // mKanaBuf[3] = L'\0';
+                // mKanaBuf[2] = L'\0';
+                // mKanaBuf[1] = L'\0';
+                // mKanaBuf[0] = L'\0';
 
-                if (ch == L'\n' && KPRLookAhead(&mKanaStream.mQueue, NULL, 0) != 0) {
-                    len = KPRPutChar(&mKanaStream.mQueue, L'\xFFFF');
-                } else {
-                    len = KPRPutChar(&mKanaStream.mQueue, util::toWLower(ch));
-                }
-                for (i = 0; i < len; i++) {
-                    string[i] = KPRGetChar(&mKanaStream.mQueue);
-                }
-                KPRLookAhead(&mKanaStream.mQueue, mKanaBuf, 5);
-                return len;
+                // if (ch == L'\n' && KPRLookAhead(&mKanaStream.mQueue, NULL, 0) != 0) {
+                //     len = KPRPutChar(&mKanaStream.mQueue, L'\xFFFF');
+                // } else {
+                //     len = KPRPutChar(&mKanaStream.mQueue, util::toWLower(ch));
+                // }
+                // for (i = 0; i < len; i++) {
+                //     string[i] = KPRGetChar(&mKanaStream.mQueue);
+                // }
+                // KPRLookAhead(&mKanaStream.mQueue, mKanaBuf, 5);
+                // return len;
+                return translateRomajiKana(ch, string);
             } else if (mTranslateMode == TM_ROMAJI_KANAFIX) {
-                // TODO: Make MWCC's optimizer give up harder for non-korea
-                wchar_t converted = HangulStream::QwertyToHangul(ch);
-                u32 len = 0;
-                if (converted == ch) {
-                    mHangulStream.Flush();
+                // wchar_t converted = HangulStream::QwertyToHangul(ch);
+                // u32 len = 0;
+                // if (converted == ch) {
+                //     mHangulStream.Flush();
 
-                    u16 translatedKana = string[len] = mHangulStream.Get();
-                    if (translatedKana != L'\0')
-                        len++;
+                //     u16 translatedKana = string[len] = mHangulStream.Get();
+                //     if (translatedKana != L'\0')
+                //         len++;
 
-                    if (ch != L'\n' || translatedKana == L'\0') {
-                        string[len++] = ch;
-                    }
-                    string[len] = L'\0';
+                //     if (ch != L'\n' || translatedKana == L'\0') {
+                //         string[len++] = ch;
+                //     }
+                //     string[len] = L'\0';
 
-                    mKanaBuf[0] = L'\0';
-                    return len;
-                } else {
-                    mHangulStream.Put(converted);
+                //     mKanaBuf[0] = L'\0';
+                //     return len;
+                // } else {
+                //     mHangulStream.Put(converted);
 
-                    u16 translatedKana = string[len] = mHangulStream.Get();
-                    if (translatedKana != L'\0')
-                        len++;
-                    string[len] = L'\0';
+                //     u16 translatedKana = string[len] = mHangulStream.Get();
+                //     if (translatedKana != L'\0')
+                //         len++;
+                //     string[len] = L'\0';
 
-                    mKanaBuf[0] = mHangulStream.GetUnfixed(0);
-                    mKanaBuf[1] = L'\0';
-                    return len;
-                }
-
+                //     mKanaBuf[0] = mHangulStream.GetUnfixed(0);
+                //     mKanaBuf[1] = L'\0';
+                //     return len;
+                // }
+                return translateHangul(ch, string);
             } else {
-                string[0] = (wchar_t)ch;
-                string[1] = L'\0';
-                return 1;
+                // string[0] = (wchar_t)ch;
+                // string[1] = L'\0';
+                // return 1;
+                return translateDirect(ch, string);
             }
         }
 

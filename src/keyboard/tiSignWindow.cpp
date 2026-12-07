@@ -283,7 +283,7 @@ namespace textinput {
 
 #ifdef VERSION_43J
                 if (meLanguage == JP) {
-                    sendCommand(CommandReceiver::INPUT_COMMAND_6, NULL);
+                    sendCommand(CommandReceiver::CMD_CONFIRM_INPUT, NULL);
                 }
 #endif
                 if (meLanguage == KR || meLanguage == CN) {

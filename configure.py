@@ -916,7 +916,7 @@ config.libs = [
             Object(Matching,    "keyboard/tiPredictLang.cpp", extra_cflags=["-O4,p"]),
             Object(Equivalent,  "keyboard/tiSignWindow.cpp", extra_cflags=["-O4,p"]),
             Object(MatchingFor("43U", "43E", "43J"),    "keyboard/tiString.cpp", extra_cflags=["-O4,p"]),
-            Object(NonMatching, "keyboard/tiAtokString.cpp", extra_cflags=["-O4,p"]),  # for 4.3J
+            Object(Matching,    "keyboard/tiAtokString.cpp", extra_cflags=["-O4,p"]),  # for 4.3J
             Object(Matching,    "keyboard/tiZiString.cpp", extra_cflags=["-O4,p"]),    # for 4.3U and 4.3E
             Object(Matching,    "keyboard/tiTextDrawer.cpp", extra_cflags=["-O4,p", "-enc UTF8"], shift_jis=False),
             Object(Matching,    "keyboard/tiNw4rManager.cpp", extra_cflags=["-O4,p"]),

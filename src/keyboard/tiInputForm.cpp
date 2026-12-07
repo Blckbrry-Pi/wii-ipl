@@ -554,10 +554,8 @@ namespace textinput {
 
                     if (dataCmd0->bCopyTranslateModes) {
                         pcKeyboardModes.translateMode = (tistring::Decolated::TranslateMode)mpManager->getPCKeyboard()->getTranslateMode();
-                        pcKeyboardModes.isDirect =
-                            (tistring::Decolated::TranslateMode)mpManager->getPCKeyboard()->getTranslateMode() == tistring::Decolated::TM_NONE;
-                        pcKeyboardModes.isHiragana = (tistring::Decolated::TranslateMode)mpManager->getPCKeyboard()->getTranslateMode() ==
-                                                     tistring::Decolated::TM_ROMAJI_HIRAGANA;
+                        pcKeyboardModes.isDirect = mpManager->getPCKeyboard()->getTranslateMode() == PCKeyboard::TM_DIRECT;
+                        pcKeyboardModes.isHiragana = mpManager->getPCKeyboard()->getTranslateMode() == PCKeyboard::TM_HIRAGANA;
 
                         tistring::Decolated* currString = getCurrentString(false);
 
@@ -565,7 +563,7 @@ namespace textinput {
                         if (currString == mpString) {
                             tistring::Decolated::TranslateMode translateMode = pcKeyboardModes.translateMode;
                             if (meLanguage == KR) {
-                                if (pcKeyboardModes.translateMode != tistring::Decolated::TM_NONE) {
+                                if (translateMode != tistring::Decolated::TM_NONE) {
                                     translateMode = tistring::Decolated::TM_ROMAJI_KANAFIX;
                                 }
                             } else if (meLanguage == CN) {
@@ -581,8 +579,8 @@ namespace textinput {
 
                         bool useAtok = !mbPredictOn ? false : mePredictMode == PM_Atok;
                         if (useAtok) {
-                            currStringModes.isDirect = mpUnfixString->getUnk_0x081();
-                            currStringModes.isHiragana = mpUnfixString->getUnk_0x082();
+                            currStringModes.isDirect = mpUnfixString->getFixMode();
+                            currStringModes.isHiragana = mpUnfixString->getKanaMode();
                             mpUnfixString->setFixMode(pcKeyboardModes.isDirect);
                             mpUnfixString->changeKanaMode(pcKeyboardModes.isHiragana);
                         }
@@ -626,17 +624,17 @@ namespace textinput {
                         tistring::Decolated* currString = getCurrentString(false);
 
                         if (currString == mpString) {
-                            tistring::Decolated::TranslateMode tVar19 = currStringModes.translateMode;
+                            tistring::Decolated::TranslateMode restoredMode = currStringModes.translateMode;
                             if (meLanguage == KR) {
-                                if (currStringModes.translateMode != 0) {
-                                    tVar19 = tistring::Decolated::TM_ROMAJI_KANAFIX;
+                                if (restoredMode != 0) {
+                                    restoredMode = tistring::Decolated::TM_ROMAJI_KANAFIX;
                                 }
                             } else if (meLanguage == CN) {
-                                tVar19 = tistring::Decolated::TM_NONE;
+                                restoredMode = tistring::Decolated::TM_NONE;
                             }
 
                             mpString->getCursorPos();
-                            mpString->setTranslateMode(tVar19);
+                            mpString->setTranslateMode(restoredMode);
                             mpString->getCursorPos();
                         } else {
                             currString->setTranslateMode(currStringModes.translateMode);
@@ -1588,7 +1586,7 @@ namespace textinput {
                     tistring::WithAtok::DrawInfo drawString;
                     mpUnfixString->getDrawString(drawString);
 
-                    const wchar_t* str = drawString.unk_0x00;
+                    const wchar_t* str = drawString.wcStr;
                     kanaBuffer = mpUnfixString->getKanaBuffer();
 
                     if (str) {
@@ -1610,7 +1608,7 @@ namespace textinput {
                                 doLineFeed();
                             }
 
-                            if (drawString.unk_0x04 <= someNum && drawString.unk_0x06 > someNum) {
+                            if (drawString.cursorStart <= someNum && drawString.cursorEnd > someNum) {
                                 f32 left = drawInfo.rect.left + GetCursorX();
                                 f32 top = drawInfo.rect.top + GetCursorY();
                                 f32 right = drawInfo.rect.right + GetCursorX();
@@ -2204,7 +2202,7 @@ namespace textinput {
 
 #ifdef VERSION_43J
             if (meDestination == DST_JP && !mpUnfixString->isFix()) {
-                onCommand(INPUT_COMMAND_6, NULL);
+                onCommand(CMD_CONFIRM_INPUT, NULL);
             }
 #endif
 

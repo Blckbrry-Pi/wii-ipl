@@ -5932,7 +5932,7 @@ setTranslateMode__Q39textinput8tistring9DecolatedFQ49textinput8tistring9Decolate
 initKanaConverter__Q39textinput8tistring9DecolatedFv = .text:0x81432B14; // type:function size:0x78
 setLength__Q39textinput8tistring9DecolatedFUs = .text:0x81432B8C; // type:function size:0x8C
 EnableKSXFilter__Q39textinput8tistring9DecolatedFb = .text:0x81432C18; // type:function size:0x4
-lbl_81432C1C__Q39textinput8tistring8WithAtokFv = .text:0x81432C1C; // type:function size:0x148 scope:local
+copySjisToUnicode___Q39textinput8tistring8WithAtokFPwRsRsPCUcss = .text:0x81432C1C; // type:function size:0x148 scope:local
 __dt__Q39textinput8tistring8WithAtokFv = .text:0x81432D64; // type:function size:0xBC
 create__Q39textinput8tistring8WithAtokFP12MEMAllocator = .text:0x81432E20; // type:function size:0x1B0
 openDictionary__Q39textinput8tistring8WithAtokFPviPviPvi = .text:0x81432FD0; // type:function size:0x1E8

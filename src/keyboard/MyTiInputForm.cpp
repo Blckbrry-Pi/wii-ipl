@@ -855,6 +855,11 @@ namespace textinput {
                         break;
                     case EM_Disappear:
                         onCommand(CMD_CONFIRM_INPUT, NULL);
+#if defined(VERSION_43J)
+                        if (!mpUnfixString->isFix()) {
+                            onCommand(CMD_CONFIRM_INPUT, NULL);
+                        }
+#endif
                         CandidateBoxCaller::resetCandidate();
                         CandidateBoxCaller::makeEmptyCandidate();
                         break;
